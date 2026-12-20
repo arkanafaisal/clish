@@ -1,0 +1,80 @@
+#include "bait.h"
+#include <stdlib.h>
+
+const BaitDef BAIT_CATALOG[BAIT_COUNT] = {
+    { BAIT_NONE,      "No Bait",   1,  0   },
+    { BAIT_WORM,      "Worm",      2,  15  },
+    { BAIT_SHRIMP,    "Shrimp",    4,  45  },
+    { BAIT_SQUID,     "Squid",     8,  130 },
+    { BAIT_OCTOPUS,   "Octopus",   15, 360 },
+    { BAIT_LEVIATHAN, "Leviathan", 30, 950 }
+};
+
+const int SIZE_BASE_WEIGHT[SIZE_COUNT] = {
+    4000, // tiny
+    3000, // small
+    2200, // normal
+     600, // large
+     150, // huge
+      40, // giant
+      10  // titan
+};
+
+const float SIZE_PRICE_MULT[SIZE_COUNT] = {
+    0.40f, // tiny
+    0.75f, // small
+    1.00f, // normal
+    1.50f, // large
+    2.50f, // huge
+    4.50f, // giant
+    8.00f  // titan
+};
+
+const char *SIZE_NAME[SIZE_COUNT] = {
+    "Tiny", "Small", "Normal", "Large", "Huge", "Giant", "Titan"
+};
+
+const BaitDef *bait_get(BaitId id) {
+    if (id < 0 || id >= BAIT_COUNT) {
+        return &BAIT_CATALOG[BAIT_NONE];
+    }
+    return &BAIT_CATALOG[id];
+}
+
+void compute_size_weights(int size_luck_mult, int out_weights[SIZE_COUNT]) {
+    if (size_luck_mult < 1) {
+        size_luck_mult = 1;
+    }
+
+    int remaining = SIZE_ROLL_SCALE;
+    for (int i = 0; i < SIZE_COUNT; i++) {
+        out_weights[i] = 0;
+    }
+
+    for (int s = SIZE_TITAN; s >= SIZE_TINY; s--) {
+        if (remaining <= 0) {
+            break;
+        }
+        int scaled = SIZE_BASE_WEIGHT[s] * size_luck_mult;
+        int taken = (scaled < remaining) ? scaled : remaining;
+        out_weights[s] = taken;
+        remaining -= taken;
+    }
+}
+
+FishSize roll_size(int size_luck_mult) {
+    int weights[SIZE_COUNT];
+    compute_size_weights(size_luck_mult, weights);
+
+    int roll = rand() % SIZE_ROLL_SCALE;
+    int cumulative = 0;
+
+    for (int s = SIZE_TITAN; s >= SIZE_TINY; s--) {
+        cumulative += weights[s];
+        if (roll < cumulative) {
+            return (FishSize)s;
+        }
+    }
+
+    return SIZE_TINY;
+}

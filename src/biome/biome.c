@@ -1,0 +1,39 @@
+#include "biome.h"
+
+const BiomeDef BIOME_CATALOG[BIOME_COUNT] = {
+    { BIOME_RIVER,      "River",      0    },
+    { BIOME_LAKE,       "Lake",       50   },
+    { BIOME_CORAL,      "Coral",      150  },
+    { BIOME_SEA,        "Sea",        350  },
+    { BIOME_OCEAN,      "Ocean",      700  },
+    { BIOME_DEEP_SEA,   "Deep Sea",   1300 },
+    { BIOME_FROZEN_SEA, "Frozen Sea", 2300 },
+    { BIOME_LAVA_SEA,   "Lava Sea",   4000 },
+    { BIOME_ABYSS_SEA,  "Abyss Sea",  7000 }
+};
+
+const BiomeDef *biome_get(int biome_id) {
+    if (biome_id < 0 || biome_id >= BIOME_COUNT) {
+        return &BIOME_CATALOG[BIOME_RIVER];
+    }
+    return &BIOME_CATALOG[biome_id];
+}
+
+int is_biome_unlocked(int biome_id, int total_catches) {
+    if (biome_id < 0 || biome_id >= BIOME_COUNT) {
+        return 0;
+    }
+    return total_catches >= BIOME_CATALOG[biome_id].unlock_catches;
+}
+
+int get_highest_unlocked_biome(int total_catches) {
+    int highest = BIOME_RIVER;
+    for (int b = 0; b < BIOME_COUNT; b++) {
+        if (total_catches >= BIOME_CATALOG[b].unlock_catches) {
+            highest = b;
+        } else {
+            break;
+        }
+    }
+    return highest;
+}
