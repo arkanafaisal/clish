@@ -357,7 +357,7 @@ void draw_modal_inventory(const UserState *user, int inv_page) {
     }
 
     int w = 64;
-    int h = 15;
+    int h = 16;
     int x = (SCREEN_COLS - w) / 2;
     int y = (27 - h) / 2;
     char line[64];
