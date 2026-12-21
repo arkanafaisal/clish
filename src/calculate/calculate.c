@@ -1,4 +1,5 @@
 #include "calculate.h"
+#include <stdio.h>
 
 int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, unsigned int now_ms) {
     if (now_ms <= *last_time_ms) {
@@ -18,7 +19,7 @@ int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, 
     return catch_count;
 }
 
-int calculate_catches(UserState *state, unsigned int *last_time_ms, unsigned int now_ms) {
+int calculate_catches(UserState *state, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log) {
     int catch_count = calculate_count_catches(state, last_time_ms, now_ms);
     if (catch_count == 0) {
         return 0;
@@ -43,6 +44,12 @@ int calculate_catches(UserState *state, unsigned int *last_time_ms, unsigned int
 
         state->inventory[fish->id][s]++;
         state->total_catches++;
+
+        if (log) {
+            char entry[32];
+            snprintf(entry, sizeof(entry), "%s %s", SIZE_NAME[s], fish->name);
+            catch_log_push(log, entry);
+        }
     }
 
     return catch_count;

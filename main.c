@@ -41,12 +41,7 @@ int main(void) {
         input[strcspn(input, "\r\n")] = '\0';
 
         unsigned int current_ms = now_ms();
-        int caught = calculate_catches(&user, &last_time_ms, current_ms);
-        if (caught > 0) {
-            char entry[32];
-            snprintf(entry, sizeof(entry), "Caught %d fish", caught);
-            catch_log_push(&log, entry);
-        }
+        calculate_catches(&user, &last_time_ms, current_ms, &log);
 
         int running = command_handle(&user, &modal, input);
 
