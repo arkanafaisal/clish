@@ -79,36 +79,35 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     const BaitDef *bait = bait_get(user->equipped_bait);
     const BiomeDef *biome = biome_get(user->current_biome);
 
-    buf_draw_box(0, 0, 27, 10);
-    buf_draw_box(0, 9, 27, 6);
+    buf_draw_box(0, 0, 27, 15);
     buf_draw_box(26, 0, 62, 15);
     buf_put_char(26, 0, '+');
-    buf_put_char(26, 9, '+');
     buf_put_char(26, 14, '+');
 
-    buf_put_text(2, 1, "ROD", 23);
-    buf_draw_box(2, 2, 7, 7);
-    buf_put_text(10, 2, rod->name, 15);
-    snprintf(line, sizeof(line), "Luck : x%d", rod->luck_mult);
-    buf_put_text(10, 3, line, 15);
-    snprintf(line, sizeof(line), "Delay: %.1fs", rod->delay_ms / 1000.0f);
-    buf_put_text(10, 4, line, 15);
+    buf_put_text(2, 1, "EQUIPMENT", 23);
+    buf_draw_hline(1, 2, 25, '-');
 
-    buf_put_text(2, 10, "BAIT", 23);
+    buf_draw_box(2, 3, 7, 7);
+    buf_put_text(10, 3, rod->name, 15);
+    snprintf(line, sizeof(line), "Luck : x%d", rod->luck_mult);
+    buf_put_text(10, 4, line, 15);
+    snprintf(line, sizeof(line), "Delay: %.1fs", rod->delay_ms / 1000.0f);
+    buf_put_text(10, 5, line, 15);
+
     buf_draw_box(2, 11, 5, 3);
-    buf_put_text(8, 11, bait->name, 17);
+    buf_put_text(10, 11, bait->name, 15);
     snprintf(line, sizeof(line), "Stock: %d", user->bait_stock[user->equipped_bait]);
-    buf_put_text(8, 12, line, 17);
+    buf_put_text(10, 12, line, 15);
     snprintf(line, sizeof(line), "Size : x%d", bait->size_luck_mult);
-    buf_put_text(8, 13, line, 17);
+    buf_put_text(10, 13, line, 15);
 
     buf_put_text(28, 1, "INVENTORY", 20);
-    snprintf(line, sizeof(line), "Coins: %u | Total: %d", user->coins, user->total_catches);
+    snprintf(line, sizeof(line), "Coins: %u | Total Catch: %d", user->coins, user->total_catches);
     int coin_len = (int)strlen(line);
-    if (coin_len > 36) {
-        coin_len = 36;
+    if (coin_len > 38) {
+        coin_len = 38;
     }
-    buf_put_text(86 - coin_len, 1, line, 36);
+    buf_put_text(86 - coin_len, 1, line, 38);
     buf_draw_hline(27, 2, 60, '-');
 
     int inv_shown = 0;
@@ -130,38 +129,42 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
         buf_put_text(28, 3, "(empty)", 28);
     }
 
-    buf_draw_box(0, 14, 60, 13);
-    buf_draw_box(59, 14, 29, 13);
+    buf_draw_box(0, 14, 60, 14);
+    buf_draw_box(59, 14, 29, 14);
     buf_put_char(0, 14, '+');
     buf_put_char(26, 14, '+');
     buf_put_char(59, 14, '+');
     buf_put_char(87, 14, '+');
 
-    int next_id = (int)user->current_biome + 1;
-    if (next_id < BIOME_COUNT) {
-        const BiomeDef *next_biome = biome_get((BiomeId)next_id);
-        snprintf(line, sizeof(line), "BIOME: %-16s  Next: %s (%d/%d)",
-                 biome->name, next_biome->name, user->total_catches, next_biome->unlock_catches);
-    } else {
-        snprintf(line, sizeof(line), "BIOME: %-16s  (MAX)", biome->name);
-    }
+    snprintf(line, sizeof(line), "BIOME: %s", biome->name);
     buf_put_text(2, 15, line, 56);
     buf_draw_hline(1, 16, 58, '-');
 
-    buf_put_text(61, 15, "LOGS (last 10)", 25);
-    for (int i = 0; i < log->count && i < MAX_CATCH_LOGS; i++) {
-        buf_put_text(61, 16 + i, log->entries[i], 25);
+    const char *rarity_names[RARITY_COUNT] = {
+        "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
+    };
+    int start_idx = (int)user->current_biome * CATCH_PER_BIOME;
+    for (int i = 0; i < CATCH_PER_BIOME; i++) {
+        const CatchDef *fish = &CATCH_CATALOG[start_idx + i];
+        snprintf(line, sizeof(line), "%-9s : %s", rarity_names[fish->rarity], fish->name);
+        buf_put_text(2, 17 + i, line, 26);
     }
 
-    buf_draw_box(0, 26, 88, 3);
-    buf_put_char(0, 26, '+');
-    buf_put_char(59, 26, '+');
-    buf_put_char(87, 26, '+');
+    buf_put_text(61, 15, "LOGS (last 10)", 25);
+    buf_draw_hline(60, 16, 27, '-');
+    for (int i = 0; i < log->count && i < MAX_CATCH_LOGS; i++) {
+        buf_put_text(61, 17 + i, log->entries[i], 25);
+    }
+
+    buf_draw_box(0, 27, 88, 3);
+    buf_put_char(0, 27, '+');
+    buf_put_char(59, 27, '+');
+    buf_put_char(87, 27, '+');
 
     if (status_msg && status_msg[0] != '\0') {
-        buf_put_text(2, 27, status_msg, 84);
+        buf_put_text(2, 28, status_msg, 84);
     } else {
-        buf_put_text(2, 27, "Commands: buy | equip | sell | store | help | save | quit", 84);
+        buf_put_text(2, 28, "Commands: buy | equip | sell | store | help | save | quit", 84);
     }
 }
 

@@ -1,45 +1,46 @@
 # Clish — Layout Wireframe (Fixed Width: 88 Kolom)
 
-## 1. Layout Utama
+## 1. Layout Utama (`88 × 31`)
 
 ```text
-+-----------------------+--------------------------------------------------------------+
-| ROD                   | INVENTORY                         Coins: 1,250  | Total: 42  |
-|   |  Bamboo Rod       |--------------------------------------------------------------|
-|   |/ Luck : x1        |  Carp      (Normal)  x3   |   Trout    (Small)   x1          |
-|   |  Delay: 8.0s      |  Carp      (Giant)   x1   |   Perch    (Normal)  x2          |
-|   |                   |  Crab      (Small)   x2   |   Catfish  (Large)   x1          |
-|   |                   |  Eel       (Tiny)    x1   |   Koi      (Normal)  x1          |
-|  /|\                  |                           |                                  |
-|  '''                  |                           |                                  |
-+-----------------------+                           |                                  |
-| BAIT                  |                           |                                  |
-|  (@)  Worm            |                           |                                  |
-|  |||  Stock: 12       |                           |                                  |
-|  ' '  Size : x2       |                           |                                  |
-+-----------------------+---------------------------+------+---------------------------+
-| BIOME: River                      Next: Lake (42/50)     | LOGS (last 10)            |
-|----------------------------------------------------------|  Tiny Carp                |
-|      .  *   .          SKY / DOME         .   *  .       |  Giant Crab               |
-|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|  Normal Catfish           |
-|  ~   ~    ~      ┌─┐      ~       ~      ~     ~    ~    |  Small Trout              |
-|     ~   ~   ~            ~    ~     <><     ~    ~       |  Normal Carp              |
-|  ~   ~    ~       ~       ~       ~      ~     ~    ~    |  Large Eel                |
-|     ~   ~   ~       ~     ~    ~     ~     ~    ~        |  Normal Carp              |
-|  ~   ~    ~       ~       ~       ~      ~     ~    ~    |  Small Crab               |
-|     ~   ~   ~       ~     ~    ~     ~     ~    ~        |  Normal Perch             |
-|  ~   ~    ~       ~       ~       ~      ~     ~    ~    |  Tiny Carp                |
++-------------------------+------------------------------------------------------------+
+| EQUIPMENT               | INVENTORY                   Coins: 1,250 | Total Catch: 42 |
+|-------------------------|------------------------------------------------------------|
+| +-----+ Bamboo Rod      | Carp        (Normal) x3         Trout       (Small)  x1    |
+| |     | Luck : x1       | Carp        (Giant)  x1         Perch       (Normal) x2    |
+| |     | Delay: 8.0s     | Crab        (Small)  x2         Catfish     (Large)  x1    |
+| |     |                 | Eel         (Tiny)   x1         Koi         (Normal) x1    |
+| |     |                 |                                                            |
+| |     |                 |                                                            |
+| +-----+                 |                                                            |
+|                         |                                                            |
+| +---+   Worm            |                                                            |
+| |   |   Stock: 12       |                                                            |
+| +---+   Size : x2       |                                                            |
++-------------------------+--------------------------------+---------------------------+
+| BIOME: River                                             | LOGS (last 10)            |
+|----------------------------------------------------------|---------------------------|
+| Common    : Carp                                         | Tiny Carp                 |
+| Uncommon  : Crab                                         | Giant Crab                |
+| Rare      : Catfish                                      | Normal Catfish            |
+| Epic      : Eel                                          | Small Trout               |
+| Legendary : Tench                                        | Normal Carp               |
+| Mythic    : Koi                                          | Large Eel                 |
+|                                                          | Normal Carp               |
+|                                                          | Small Crab                |
+|                                                          | Normal Perch              |
+|                                                          | Tiny Carp                 |
 +----------------------------------------------------------+---------------------------+
 | Commands: buy | equip | sell | store | help | save | quit                            |
-| > _                                                                                  |
 +--------------------------------------------------------------------------------------+
+> _
 ```
 
-- **Lebar total:** `88` kolom
-- **Baris atas (flex row):** `ROD` (sprite `5×7`) flex col dengan `BAIT` (sprite `3×3`) di kiri (`25` kolom) + `INVENTORY` (berisi `Coins` & `Total`) di kanan (`63` kolom)
-- **Baris bawah (flex row):** `BIOME` di kiri (`59` kolom) + `LOGS` (10 tangkapan terakhir) di kanan (`29` kolom)
+- **Lebar total:** `88` kolom (`SCREEN_COLS = 88`, `SCREEN_ROWS = 31`)
+- **Baris atas (flex row):** `ROD` (bingkai sprite `5×7`) flex col dengan `BAIT` (bingkai sprite `3×3`, teks sejajar di `x = 10`) di kiri (`27` kolom) + `INVENTORY` (`Coins` & `Total Catch`) di kanan (`62` kolom)
+- **Baris bawah (flex row):** `BIOME` (daftar 6 ikan + rarity di kiri, area kosong siap sprite di kanan) (`60` kolom) + `LOGS` (garis pemisah + 10 tangkapan terakhir) di kanan (`29` kolom)
 
-## 2. Modal Store — Rod
+## 2. Modal Store — Rod (`64 × 13`)
 
 ```text
             +--------------------- STORE: RODS ---------------------+
@@ -58,7 +59,7 @@
             +-------------------------------------------------------+
 ```
 
-## 3. Modal Store — Bait
+## 3. Modal Store — Bait (`64 × 12`)
 
 ```text
             +-------------------- STORE: BAITS ---------------------+
@@ -75,7 +76,7 @@
             +-------------------------------------------------------+
 ```
 
-## 4. Modal Help / Command
+## 4. Modal Help / Command (`60 × 13`)
 
 ```text
               +----------------- COMMANDS ------------------+
@@ -92,4 +93,3 @@
               |  close / q           Tutup modal / keluar   |
               +---------------------------------------------+
 ```
-

@@ -4,7 +4,7 @@
 #include "user.h"
 
 #define SCREEN_COLS 88
-#define SCREEN_ROWS 30
+#define SCREEN_ROWS 31
 #define MAX_CATCH_LOGS 10
 
 typedef enum {
