@@ -38,9 +38,7 @@ int main(void) {
         input[strcspn(input, "\r\n")] = '\0';
 
         unsigned int current_ms = now_ms();
-        calculate_catches(&user, &last_time_ms, current_ms, &log);
-
-        int running = command_handle(&user, &modal, input, status_msg, (int)sizeof(status_msg));
+        int running = command_handle(&user, &modal, &last_time_ms, current_ms, &log, input, status_msg, (int)sizeof(status_msg));
         if (!running) {
             break;
         }

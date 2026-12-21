@@ -1,5 +1,6 @@
 #include "command.h"
 #include "save.h"
+#include "calculate.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -192,7 +193,7 @@ int command_equip(UserState *user, const char *type, const char *name, char *sta
     return 1;
 }
 
-int command_handle(UserState *user, ModalType *modal, const char *input, char *status_msg, int status_size) {
+int command_handle(UserState *user, ModalType *modal, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size) {
     status_msg[0] = '\0';
 
     char cmd[32] = {0};
@@ -207,6 +208,22 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
 
     if ((strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0 || strcmp(cmd, "exit") == 0) && parsed == 1) {
         return 0;
+    }
+
+    if ((strcmp(cmd, "fish") == 0 || strcmp(cmd, "catch") == 0) && parsed == 1) {
+        int caught = calculate_catches(user, last_time_ms, now_ms, log);
+        if (caught == 0) {
+            const RodDef *rod = rod_get(user->equipped_rod);
+            unsigned int elapsed_ms = (now_ms > *last_time_ms) ? (now_ms - *last_time_ms) : 0;
+            int wait_sec = ((int)rod->delay_ms - (int)elapsed_ms + 999) / 1000;
+            if (wait_sec < 1) {
+                wait_sec = 1;
+            }
+            snprintf(status_msg, (size_t)status_size, "Wait %ds before catching again.", wait_sec);
+        } else {
+            snprintf(status_msg, (size_t)status_size, "Caught %d fish!", caught);
+        }
+        return 1;
     }
 
     if (strcmp(cmd, "help") == 0 && parsed == 1) {
