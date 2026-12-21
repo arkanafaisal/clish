@@ -70,13 +70,16 @@ void catch_log_init(CatchLog *log) {
     log->last_count = 0;
 }
 
-void catch_log_clear(CatchLog *log) {
-    CatchLogNode *curr = log->head;
-    while (curr) {
-        CatchLogNode *next = curr->next;
-        free(curr);
-        curr = next;
+void catch_log_free_node(CatchLogNode *node) {
+    if (!node) {
+        return;
     }
+    catch_log_free_node(node->next);
+    free(node);
+}
+
+void catch_log_clear(CatchLog *log) {
+    catch_log_free_node(log->head);
     log->head = NULL;
     log->count = 0;
 }
