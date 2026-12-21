@@ -36,6 +36,14 @@ void buf_draw_hline(int x, int y, int w, char fill) {
     }
 }
 
+void buf_clear_rect(int x, int y, int w, int h) {
+    for (int r = 0; r < h; r++) {
+        for (int c = 0; c < w; c++) {
+            buf_put_char(x + c, y + r, ' ');
+        }
+    }
+}
+
 void buf_draw_box(int x, int y, int w, int h) {
     if (w < 2 || h < 2) {
         return;
@@ -175,6 +183,7 @@ void draw_modal_store_rod(const UserState *user) {
     int y = (SCREEN_ROWS - h) / 2;
     char line[80];
 
+    buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
     buf_draw_box(x, y, w, h);
     buf_put_text(x + 24, y, " STORE: RODS ", w - 26);
     snprintf(line, sizeof(line), "Coins: %u", user->coins);
@@ -206,6 +215,7 @@ void draw_modal_store_bait(const UserState *user) {
     int y = (SCREEN_ROWS - h) / 2;
     char line[80];
 
+    buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
     buf_draw_box(x, y, w, h);
     buf_put_text(x + 23, y, " STORE: BAITS ", w - 25);
     snprintf(line, sizeof(line), "Coins: %u", user->coins);
@@ -232,6 +242,7 @@ void draw_modal_help(void) {
     int x = (SCREEN_COLS - w) / 2;
     int y = (SCREEN_ROWS - h) / 2;
 
+    buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
     buf_draw_box(x, y, w, h);
     buf_put_text(x + 24, y, " COMMANDS ", w - 26);
     buf_put_text(x + 2, y + 1, "buy rod \"<name>\"    Beli rod", w - 4);
