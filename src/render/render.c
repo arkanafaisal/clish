@@ -216,7 +216,7 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     buf_put_char(59, 27, '+');
     buf_put_char(87, 27, '+');
 
-    buf_put_text(2, 28, "Commands: help | sell | equip | buy | store | save | quit", 84);
+    buf_put_text(2, 28, "Commands: help | fish | sell | use/equip | buy | store | close | save | quit/exit", 84);
 }
 
 void draw_modal_store_rod(const UserState *user) {
@@ -373,25 +373,28 @@ void draw_modal_store_biome(const UserState *user, int biome_page) {
 }
 
 void draw_modal_help(void) {
-    int w = 60;
-    int h = 13;
+    int w = 62;
+    int h = 16;
     int x = (SCREEN_COLS - w) / 2;
-    int y = (SCREEN_ROWS - h) / 2;
+    int y = (27 - h) / 2;
 
     buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
     buf_draw_box(x, y, w, h);
-    buf_put_text(x + 24, y, " COMMANDS ", w - 26);
-    buf_put_text(x + 2, y + 1, "buy rod \"<name>\"    Beli rod", w - 4);
-    buf_put_text(x + 2, y + 2, "buy bait <name> n   Beli n umpan", w - 4);
-    buf_put_text(x + 2, y + 3, "equip rod \"<name>\"  Pakai rod", w - 4);
-    buf_put_text(x + 2, y + 4, "equip bait <name>   Pakai umpan", w - 4);
-    buf_put_text(x + 2, y + 5, "equip biome \"<nm>\"  Pindah biome", w - 4);
-    buf_put_text(x + 2, y + 6, "sell all            Jual semua ikan", w - 4);
-    buf_put_text(x + 2, y + 7, "sell <fish> [size]  Jual ikan", w - 4);
-    buf_put_text(x + 2, y + 8, "store [rod|bait]    Buka/tutup toko", w - 4);
-    buf_put_text(x + 2, y + 9, "help                Buka/tutup panduan", w - 4);
-    buf_put_text(x + 2, y + 10, "save                Simpan progress", w - 4);
-    buf_put_text(x + 2, y + 11, "close / q           Tutup modal / keluar", w - 4);
+    buf_put_text(x + 25, y, " COMMANDS ", w - 27);
+    buf_put_text(x + 2, y + 1, "fish / catch          Tangkap ikan", w - 4);
+    buf_put_text(x + 2, y + 2, "buy rod <name>        Beli rod", w - 4);
+    buf_put_text(x + 2, y + 3, "buy bait <name> <n>   Beli n umpan", w - 4);
+    buf_put_text(x + 2, y + 4, "use/equip rod <name>  Pakai rod", w - 4);
+    buf_put_text(x + 2, y + 5, "use/equip bait <name> Pakai umpan", w - 4);
+    buf_put_text(x + 2, y + 6, "use/equip biome <nm>  Pindah biome", w - 4);
+    buf_put_text(x + 2, y + 7, "sell all              Jual semua ikan", w - 4);
+    buf_put_text(x + 2, y + 8, "sell <fish> [size]    Jual ikan tertentu", w - 4);
+    buf_put_text(x + 2, y + 9, "store rod|bait|biome  Buka toko", w - 4);
+    buf_put_text(x + 2, y + 10, "prev / next           Ganti halaman store", w - 4);
+    buf_put_text(x + 2, y + 11, "help                  Buka panduan", w - 4);
+    buf_put_text(x + 2, y + 12, "save                  Simpan progress", w - 4);
+    buf_put_text(x + 2, y + 13, "close                 Tutup toko / help", w - 4);
+    buf_put_text(x + 2, y + 14, "q / quit / exit       Keluar program", w - 4);
 }
 
 void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, const char *status_msg) {

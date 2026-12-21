@@ -104,20 +104,23 @@
 
 *(Jika terkunci, pojok kanan atas menampilkan `[LOCKED 42/50]`.)*
 
-## 5. Modal Help / Command (`60 × 13`)
+## 5. Modal Help / Command (`62 × 16`)
 
 ```text
-              +----------------- COMMANDS ------------------+
-              |  buy rod "<name>"    Beli rod               |
-              |  buy bait <name> n   Beli n umpan           |
-              |  equip rod "<name>"  Pakai rod              |
-              |  equip bait <name>   Pakai umpan            |
-              |  equip biome "<nm>"  Pindah biome           |
-              |  sell all            Jual semua ikan        |
-              |  sell <fish>         Jual 1 jenis ikan      |
-              |  store [rod|bait]    Buka/tutup toko        |
-              |  help                Buka/tutup panduan     |
-              |  save                Simpan progress        |
-              |  close / q           Tutup modal / keluar   |
-              +---------------------------------------------+
+             +------------------- COMMANDS -------------------+
+             | fish / catch          Tangkap ikan             |
+             | buy rod <name>        Beli rod                 |
+             | buy bait <name> <n>   Beli n umpan             |
+             | use/equip rod <name>  Pakai rod                |
+             | use/equip bait <name> Pakai umpan              |
+             | use/equip biome <nm>  Pindah biome             |
+             | sell all              Jual semua ikan          |
+             | sell <fish> [size]    Jual ikan tertentu       |
+             | store rod|bait|biome  Buka toko                |
+             | prev / next           Ganti halaman store      |
+             | help                  Buka panduan             |
+             | save                  Simpan progress          |
+             | close                 Tutup toko / help        |
+             | q / quit / exit       Keluar program           |
+             +------------------------------------------------+
 ```
