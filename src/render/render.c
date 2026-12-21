@@ -281,7 +281,7 @@ void draw_modal_help(void) {
     buf_put_text(x + 2, y + 4, "equip bait <name>   Pakai umpan", w - 4);
     buf_put_text(x + 2, y + 5, "equip biome \"<nm>\"  Pindah biome", w - 4);
     buf_put_text(x + 2, y + 6, "sell all            Jual semua ikan", w - 4);
-    buf_put_text(x + 2, y + 7, "sell <fish>         Jual 1 jenis ikan", w - 4);
+    buf_put_text(x + 2, y + 7, "sell <fish> [size]  Jual ikan", w - 4);
     buf_put_text(x + 2, y + 8, "store [rod|bait]    Buka/tutup toko", w - 4);
     buf_put_text(x + 2, y + 9, "help                Buka/tutup panduan", w - 4);
     buf_put_text(x + 2, y + 10, "save                Simpan progress", w - 4);

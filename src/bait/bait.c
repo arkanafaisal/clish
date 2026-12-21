@@ -51,6 +51,15 @@ int bait_find_by_name(const char *name) {
     return -1;
 }
 
+int size_find_by_name(const char *name) {
+    for (int i = 0; i < SIZE_COUNT; i++) {
+        if (strcmp(SIZE_NAME[i], name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void compute_size_weights(int size_luck_mult, int out_weights[SIZE_COUNT]) {
     if (size_luck_mult < 1) {
         size_luck_mult = 1;

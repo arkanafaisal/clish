@@ -27,11 +27,11 @@ int find_id(const char *type, const char *arg) {
     return -1;
 }
 
-int command_sell(UserState *user, const char *target, char *status_msg, int status_size) {
+int command_sell(UserState *user, const char *target, const char *size_name, char *status_msg, int status_size) {
     unsigned int total_earned = 0;
     int total_sold = 0;
 
-    if (strcmp(target, "all") == 0) {
+    if (strcmp(target, "all") == 0 && !size_name) {
         for (int c = 0; c < CATCH_COUNT; c++) {
             for (int s = 0; s < SIZE_COUNT; s++) {
                 int qty = user->inventory[c][s];
@@ -51,6 +51,27 @@ int command_sell(UserState *user, const char *target, char *status_msg, int stat
     int catch_id = find_id("catch", target);
     if (catch_id < 0) {
         snprintf(status_msg, (size_t)status_size, "Fish not found: %s", target);
+        return 1;
+    }
+
+    if (size_name) {
+        int size_id = size_find_by_name(size_name);
+        if (size_id < 0) {
+            snprintf(status_msg, (size_t)status_size, "Size not found: %s", size_name);
+            return 1;
+        }
+
+        int qty = user->inventory[catch_id][size_id];
+        if (qty == 0) {
+            snprintf(status_msg, (size_t)status_size, "You don't have any %s %s.", SIZE_NAME[size_id], CATCH_CATALOG[catch_id].name);
+            return 1;
+        }
+
+        int each = (int)(CATCH_CATALOG[catch_id].base_value * SIZE_PRICE_MULT[size_id]);
+        total_earned = (unsigned int)(qty * each);
+        user->inventory[catch_id][size_id] = 0;
+        user->coins += total_earned;
+        snprintf(status_msg, (size_t)status_size, "Sold %dx %s %s for %u coins.", qty, SIZE_NAME[size_id], CATCH_CATALOG[catch_id].name, total_earned);
         return 1;
     }
 
@@ -220,9 +241,13 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
     if (strcmp(cmd, "sell") == 0) {
         if (parsed == 2) {
             trim_quotes(type);
-            return command_sell(user, type, status_msg, status_size);
+            return command_sell(user, type, NULL, status_msg, status_size);
         }
-        snprintf(status_msg, (size_t)status_size, "Usage: sell all | sell <fish>");
+        if (parsed == 3 && strcmp(type, "all") != 0) {
+            trim_quotes(type);
+            return command_sell(user, type, name, status_msg, status_size);
+        }
+        snprintf(status_msg, (size_t)status_size, "Usage: sell all | sell <fish> | sell <fish> <size>");
         return 1;
     }
 
