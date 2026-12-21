@@ -1,5 +1,6 @@
 #include "render.h"
 #include "sprite.h"
+#include "inventory.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -158,12 +159,7 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     snprintf(line, sizeof(line), "Size : x%d", bait->size_luck_mult);
     buf_put_text(10, 13, line, 15);
 
-    int inv_total = 0;
-    for (int c = 0; c < CATCH_COUNT; c++) {
-        for (int s = 0; s < SIZE_COUNT; s++) {
-            inv_total += user->inventory[c][s];
-        }
-    }
+    int inv_total = inv_total_fish(user);
 
     buf_put_text(28, 1, "INVENTORY", 20);
     snprintf(line, sizeof(line), "Coins: %u | Fish: %d", user->coins, inv_total);
@@ -401,22 +397,10 @@ void draw_modal_store_biome(const UserState *user, int biome_page) {
     buf_put_text(x + 2, y + 14, "prev | next | use biome <name> | close", w - 4);
 }
 
-int inv_count_entries(const UserState *user) {
-    int count = 0;
-    for (int c = 0; c < CATCH_COUNT; c++) {
-        for (int s = 0; s < SIZE_COUNT; s++) {
-            if (user->inventory[c][s] > 0) {
-                count++;
-            }
-        }
-    }
-    return count;
-}
-
 void draw_modal_inventory(const UserState *user, int inv_page) {
-    int per_page = 20;
+    int per_page = INV_PAGE_SIZE;
     int total_entries = inv_count_entries(user);
-    int total_pages = (total_entries > 0) ? ((total_entries + per_page - 1) / per_page) : 1;
+    int total_pages = inv_total_pages(user);
     if (inv_page < 0 || inv_page >= total_pages) {
         inv_page = 0;
     }

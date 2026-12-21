@@ -1,6 +1,7 @@
 #include "command.h"
 #include "save.h"
 #include "calculate.h"
+#include "inventory.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -279,8 +280,7 @@ int command_handle(UserState *user, ModalType *modal, int *biome_page, int *inv_
             return 1;
         }
         if (*modal == MODAL_INVENTORY) {
-            int total_entries = inv_count_entries(user);
-            int total_pages = (total_entries > 0) ? ((total_entries + 19) / 20) : 1;
+            int total_pages = inv_total_pages(user);
             *inv_page = (*inv_page + 1) % total_pages;
             return 1;
         }
@@ -294,8 +294,7 @@ int command_handle(UserState *user, ModalType *modal, int *biome_page, int *inv_
             return 1;
         }
         if (*modal == MODAL_INVENTORY) {
-            int total_entries = inv_count_entries(user);
-            int total_pages = (total_entries > 0) ? ((total_entries + 19) / 20) : 1;
+            int total_pages = inv_total_pages(user);
             *inv_page = (*inv_page + total_pages - 1) % total_pages;
             return 1;
         }
