@@ -1,6 +1,7 @@
 #include "render.h"
 #include "sprite.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 char screen_buf[SCREEN_ROWS][SCREEN_COLS + 1];
@@ -63,43 +64,62 @@ void buf_draw_box(int x, int y, int w, int h) {
 }
 
 void catch_log_init(CatchLog *log) {
+    log->head = NULL;
     log->count = 0;
     log->elapsed_sec = 0;
     log->last_count = 0;
 }
 
-void catch_log_reset(CatchLog *log, int elapsed_sec, int last_count) {
+void catch_log_clear(CatchLog *log) {
+    CatchLogNode *curr = log->head;
+    while (curr) {
+        CatchLogNode *next = curr->next;
+        free(curr);
+        curr = next;
+    }
+    log->head = NULL;
     log->count = 0;
+}
+
+void catch_log_reset(CatchLog *log, int elapsed_sec, int last_count) {
+    catch_log_clear(log);
     log->elapsed_sec = elapsed_sec;
     log->last_count = last_count;
 }
 
 void catch_log_insert(CatchLog *log, int catch_id, Rarity rarity, FishSize size) {
-    int pos = log->count;
-    while (pos > 0) {
-        CatchLogItem *prev = &log->items[pos - 1];
-        if (rarity > prev->rarity || (rarity == prev->rarity && size > prev->size)) {
-            pos--;
-        } else {
-            break;
-        }
-    }
-
-    if (pos >= MAX_CATCH_LOGS) {
+    CatchLogNode *node = (CatchLogNode *)malloc(sizeof(CatchLogNode));
+    if (!node) {
         return;
     }
+    node->catch_id = catch_id;
+    node->rarity = rarity;
+    node->size = size;
+    node->next = NULL;
 
-    int last = (log->count < MAX_CATCH_LOGS) ? log->count : MAX_CATCH_LOGS - 1;
-    for (int i = last; i > pos; i--) {
-        log->items[i] = log->items[i - 1];
+    if (!log->head || rarity > log->head->rarity ||
+        (rarity == log->head->rarity && size > log->head->size)) {
+        node->next = log->head;
+        log->head = node;
+    } else {
+        CatchLogNode *curr = log->head;
+        while (curr->next && (curr->next->rarity > rarity ||
+               (curr->next->rarity == rarity && curr->next->size >= size))) {
+            curr = curr->next;
+        }
+        node->next = curr->next;
+        curr->next = node;
     }
 
-    log->items[pos].catch_id = catch_id;
-    log->items[pos].rarity = rarity;
-    log->items[pos].size = size;
-
-    if (log->count < MAX_CATCH_LOGS) {
-        log->count++;
+    log->count++;
+    if (log->count > MAX_CATCH_LOGS) {
+        CatchLogNode *curr = log->head;
+        while (curr->next && curr->next->next) {
+            curr = curr->next;
+        }
+        free(curr->next);
+        curr->next = NULL;
+        log->count--;
     }
 }
 
@@ -205,10 +225,13 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     snprintf(line, sizeof(line), "LOGS - %ds (+%d)", log->elapsed_sec, log->last_count);
     buf_put_text(61, 15, line, 25);
     buf_draw_hline(60, 16, 27, '-');
-    for (int i = 0; i < log->count && i < MAX_CATCH_LOGS; i++) {
-        const CatchLogItem *item = &log->items[i];
-        snprintf(line, sizeof(line), "%s %s", SIZE_NAME[item->size], CATCH_CATALOG[item->catch_id].name);
-        buf_put_text(61, 17 + i, line, 25);
+    CatchLogNode *node = log->head;
+    int log_row = 0;
+    while (node && log_row < MAX_CATCH_LOGS) {
+        snprintf(line, sizeof(line), "%s %s", SIZE_NAME[node->size], CATCH_CATALOG[node->catch_id].name);
+        buf_put_text(61, 17 + log_row, line, 25);
+        node = node->next;
+        log_row++;
     }
 
     buf_draw_box(0, 27, 88, 3);

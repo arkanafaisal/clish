@@ -43,5 +43,6 @@ int main(void) {
         running = command_handle(&user, &modal, &biome_page, &last_time_ms, current_ms, &log, input, status_msg, (int)sizeof(status_msg));
     } while (running);
 
+    catch_log_clear(&log);
     return 0;
 }

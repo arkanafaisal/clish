@@ -15,20 +15,22 @@ typedef enum {
     MODAL_HELP
 } ModalType;
 
-typedef struct {
+typedef struct CatchLogNode {
     int catch_id;
     Rarity rarity;
     FishSize size;
-} CatchLogItem;
+    struct CatchLogNode *next;
+} CatchLogNode;
 
 typedef struct {
-    CatchLogItem items[MAX_CATCH_LOGS];
+    CatchLogNode *head;
     int count;
     int elapsed_sec;
     int last_count;
 } CatchLog;
 
 void catch_log_init(CatchLog *log);
+void catch_log_clear(CatchLog *log);
 void catch_log_reset(CatchLog *log, int elapsed_sec, int last_count);
 void catch_log_insert(CatchLog *log, int catch_id, Rarity rarity, FishSize size);
 void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, const char *status_msg);
