@@ -121,16 +121,34 @@ int command_buy_bait(UserState *user, const char *name, int qty, char *status_ms
         return 1;
     }
 
-    const BaitDef *bait = bait_get((BaitId)bait_id);
-    unsigned int cost = (unsigned int)(bait->price * qty);
-    if (user->coins < cost) {
-        snprintf(status_msg, (size_t)status_size, "Not enough coins for %dx %s (need %u).", qty, bait->name, cost);
+    int remaining = MAX_BAIT_STOCK - user->bait_stock[bait_id];
+    if (remaining <= 0) {
+        snprintf(status_msg, (size_t)status_size, "%s is at max capacity (%d).", BAIT_CATALOG[bait_id].name, MAX_BAIT_STOCK);
         return 1;
     }
 
+    int capped = 0;
+    if (qty > remaining) {
+        qty = remaining;
+        capped = 1;
+    }
+
+    const BaitDef *bait = bait_get((BaitId)bait_id);
+    unsigned int max_can_buy = user->coins / (unsigned int)bait->price;
+    if ((unsigned int)qty > max_can_buy) {
+        snprintf(status_msg, (size_t)status_size, "Not enough coins for %dx %s.", qty, bait->name);
+        return 1;
+    }
+
+    unsigned int cost = (unsigned int)bait->price * (unsigned int)qty;
     user->coins -= cost;
     user->bait_stock[bait_id] += qty;
-    snprintf(status_msg, (size_t)status_size, "Bought %dx %s (stock: %d).", qty, bait->name, user->bait_stock[bait_id]);
+
+    if (capped) {
+        snprintf(status_msg, (size_t)status_size, "Bought %dx %s for %u coins (max capacity %d, stock: %d).", qty, bait->name, cost, MAX_BAIT_STOCK, user->bait_stock[bait_id]);
+    } else {
+        snprintf(status_msg, (size_t)status_size, "Bought %dx %s for %u coins (stock: %d).", qty, bait->name, cost, user->bait_stock[bait_id]);
+    }
     return 1;
 }
 

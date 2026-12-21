@@ -4,6 +4,7 @@
 #define SIZE_ROLL_SCALE 10000
 #define SIZE_COUNT 7
 #define BAIT_COUNT 6
+#define MAX_BAIT_STOCK 999
 
 typedef enum {
     SIZE_TINY = 0,
