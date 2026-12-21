@@ -205,7 +205,7 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
         return 1;
     }
 
-    if ((strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0) && parsed == 1) {
+    if ((strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0 || strcmp(cmd, "exit") == 0) && parsed == 1) {
         return 0;
     }
 
@@ -263,7 +263,7 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
         return 1;
     }
 
-    if (strcmp(cmd, "equip") == 0) {
+    if (strcmp(cmd, "equip") == 0 || strcmp(cmd, "use") == 0) {
         if (parsed == 3) {
             return command_equip(user, type, name, status_msg, status_size);
         }
