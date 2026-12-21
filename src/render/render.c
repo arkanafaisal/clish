@@ -1,0 +1,265 @@
+#include "render.h"
+#include <stdio.h>
+#include <string.h>
+
+char screen_buf[SCREEN_ROWS][SCREEN_COLS + 1];
+
+void buf_clear(void) {
+    for (int r = 0; r < SCREEN_ROWS; r++) {
+        memset(screen_buf[r], ' ', SCREEN_COLS);
+        screen_buf[r][SCREEN_COLS] = '\0';
+    }
+}
+
+void buf_put_char(int x, int y, char c) {
+    if (x < 0 || x >= SCREEN_COLS || y < 0 || y >= SCREEN_ROWS) {
+        return;
+    }
+    screen_buf[y][x] = c;
+}
+
+void buf_put_text(int x, int y, const char *text, int max_len) {
+    if (y < 0 || y >= SCREEN_ROWS || !text || max_len <= 0) {
+        return;
+    }
+    for (int i = 0; i < max_len && text[i] != '\0'; i++) {
+        int col = x + i;
+        if (col >= 0 && col < SCREEN_COLS) {
+            screen_buf[y][col] = text[i];
+        }
+    }
+}
+
+void buf_draw_hline(int x, int y, int w, char fill) {
+    for (int i = 0; i < w; i++) {
+        buf_put_char(x + i, y, fill);
+    }
+}
+
+void buf_draw_box(int x, int y, int w, int h) {
+    if (w < 2 || h < 2) {
+        return;
+    }
+    for (int r = 0; r < h; r++) {
+        for (int c = 0; c < w; c++) {
+            if (r == 0 || r == h - 1) {
+                buf_put_char(x + c, y + r, (c == 0 || c == w - 1) ? '+' : '-');
+            } else if (c == 0 || c == w - 1) {
+                buf_put_char(x + c, y + r, '|');
+            } else {
+                buf_put_char(x + c, y + r, ' ');
+            }
+        }
+    }
+}
+
+void catch_log_init(CatchLog *log) {
+    log->count = 0;
+    for (int i = 0; i < MAX_CATCH_LOGS; i++) {
+        log->entries[i][0] = '\0';
+    }
+}
+
+void catch_log_push(CatchLog *log, const char *entry) {
+    if (log->count < MAX_CATCH_LOGS) {
+        snprintf(log->entries[log->count], sizeof(log->entries[log->count]), "%s", entry);
+        log->count++;
+        return;
+    }
+
+    for (int i = 1; i < MAX_CATCH_LOGS; i++) {
+        snprintf(log->entries[i - 1], sizeof(log->entries[i - 1]), "%s", log->entries[i]);
+    }
+    snprintf(log->entries[MAX_CATCH_LOGS - 1], sizeof(log->entries[MAX_CATCH_LOGS - 1]), "%s", entry);
+}
+
+void draw_base_layout(const UserState *user, const CatchLog *log, const char *status_msg) {
+    char line[96];
+    const RodDef *rod = rod_get(user->equipped_rod);
+    const BaitDef *bait = bait_get(user->equipped_bait);
+    const BiomeDef *biome = biome_get(user->current_biome);
+
+    buf_draw_box(0, 0, 27, 10);
+    buf_draw_box(0, 9, 27, 6);
+    buf_draw_box(26, 0, 62, 15);
+    buf_put_char(26, 0, '+');
+    buf_put_char(26, 9, '+');
+    buf_put_char(26, 14, '+');
+
+    buf_put_text(2, 1, "ROD", 23);
+    buf_draw_box(2, 2, 7, 7);
+    buf_put_text(10, 2, rod->name, 15);
+    snprintf(line, sizeof(line), "Luck : x%d", rod->luck_mult);
+    buf_put_text(10, 3, line, 15);
+    snprintf(line, sizeof(line), "Delay: %.1fs", rod->delay_ms / 1000.0f);
+    buf_put_text(10, 4, line, 15);
+
+    buf_put_text(2, 10, "BAIT", 23);
+    buf_draw_box(2, 11, 5, 3);
+    buf_put_text(8, 11, bait->name, 17);
+    snprintf(line, sizeof(line), "Stock: %d", user->bait_stock[user->equipped_bait]);
+    buf_put_text(8, 12, line, 17);
+    snprintf(line, sizeof(line), "Size : x%d", bait->size_luck_mult);
+    buf_put_text(8, 13, line, 17);
+
+    buf_put_text(28, 1, "INVENTORY", 20);
+    snprintf(line, sizeof(line), "Coins: %u | Total: %d", user->coins, user->total_catches);
+    int coin_len = (int)strlen(line);
+    if (coin_len > 36) {
+        coin_len = 36;
+    }
+    buf_put_text(86 - coin_len, 1, line, 36);
+    buf_draw_hline(27, 2, 60, '-');
+
+    int inv_shown = 0;
+    for (int c = 0; c < CATCH_COUNT && inv_shown < 22; c++) {
+        for (int s = 0; s < SIZE_COUNT && inv_shown < 22; s++) {
+            int qty = user->inventory[c][s];
+            if (qty > 0) {
+                int col_x = (inv_shown < 11) ? 28 : 58;
+                int row_y = 3 + (inv_shown % 11);
+                snprintf(line, sizeof(line), "%-11s (%-6s) x%d",
+                         CATCH_CATALOG[c].name, SIZE_NAME[s], qty);
+                buf_put_text(col_x, row_y, line, 28);
+                inv_shown++;
+            }
+        }
+    }
+
+    if (inv_shown == 0) {
+        buf_put_text(28, 3, "(empty)", 28);
+    }
+
+    buf_draw_box(0, 14, 60, 13);
+    buf_draw_box(59, 14, 29, 13);
+    buf_put_char(0, 14, '+');
+    buf_put_char(26, 14, '+');
+    buf_put_char(59, 14, '+');
+    buf_put_char(87, 14, '+');
+
+    int next_id = (int)user->current_biome + 1;
+    if (next_id < BIOME_COUNT) {
+        const BiomeDef *next_biome = biome_get((BiomeId)next_id);
+        snprintf(line, sizeof(line), "BIOME: %-16s  Next: %s (%d/%d)",
+                 biome->name, next_biome->name, user->total_catches, next_biome->unlock_catches);
+    } else {
+        snprintf(line, sizeof(line), "BIOME: %-16s  (MAX)", biome->name);
+    }
+    buf_put_text(2, 15, line, 56);
+    buf_draw_hline(1, 16, 58, '-');
+
+    buf_put_text(61, 15, "LOGS (last 10)", 25);
+    for (int i = 0; i < log->count && i < MAX_CATCH_LOGS; i++) {
+        buf_put_text(61, 16 + i, log->entries[i], 25);
+    }
+
+    buf_draw_box(0, 26, 88, 4);
+    buf_put_char(0, 26, '+');
+    buf_put_char(59, 26, '+');
+    buf_put_char(87, 26, '+');
+
+    if (status_msg && status_msg[0] != '\0') {
+        buf_put_text(2, 27, status_msg, 84);
+    } else {
+        buf_put_text(2, 27, "Commands: buy | equip | sell | store | help | save | quit", 84);
+    }
+    buf_put_text(2, 28, ">", 1);
+}
+
+void draw_modal_store_rod(const UserState *user) {
+    int w = 64;
+    int h = 13;
+    int x = (SCREEN_COLS - w) / 2;
+    int y = (SCREEN_ROWS - h) / 2;
+    char line[80];
+
+    buf_draw_box(x, y, w, h);
+    buf_put_text(x + 24, y, " STORE: RODS ", w - 26);
+    snprintf(line, sizeof(line), "Coins: %u", user->coins);
+    buf_put_text(x + 2, y + 1, line, w - 4);
+    buf_draw_hline(x + 1, y + 2, w - 2, '-');
+    buf_put_text(x + 2, y + 3, "Rod Name          Price     Luck    Delay   Status", w - 4);
+
+    for (int i = 0; i < ROD_COUNT; i++) {
+        const RodDef *rod = &ROD_CATALOG[i];
+        const char *status = "";
+        if (user->equipped_rod == rod->id) {
+            status = "[EQUIPPED]";
+        } else if (user->owned_rods[i]) {
+            status = "[OWNED]";
+        }
+        snprintf(line, sizeof(line), "%-17s %-9d x%-6d %.1fs    %s",
+                 rod->name, rod->price, rod->luck_mult, rod->delay_ms / 1000.0f, status);
+        buf_put_text(x + 2, y + 4 + i, line, w - 4);
+    }
+
+    buf_draw_hline(x + 1, y + 11, w - 2, '-');
+    buf_put_text(x + 2, y + 11, " buy rod \"<name>\" | store bait | close ", w - 4);
+}
+
+void draw_modal_store_bait(const UserState *user) {
+    int w = 64;
+    int h = 12;
+    int x = (SCREEN_COLS - w) / 2;
+    int y = (SCREEN_ROWS - h) / 2;
+    char line[80];
+
+    buf_draw_box(x, y, w, h);
+    buf_put_text(x + 23, y, " STORE: BAITS ", w - 25);
+    snprintf(line, sizeof(line), "Coins: %u", user->coins);
+    buf_put_text(x + 2, y + 1, line, w - 4);
+    buf_draw_hline(x + 1, y + 2, w - 2, '-');
+    buf_put_text(x + 2, y + 3, "Bait Name         Price     Size Luck     Stock", w - 4);
+
+    int row = 0;
+    for (int i = 1; i < BAIT_COUNT; i++) {
+        const BaitDef *bait = &BAIT_CATALOG[i];
+        snprintf(line, sizeof(line), "%-17s %-9d x%-12d %d",
+                 bait->name, bait->price, bait->size_luck_mult, user->bait_stock[i]);
+        buf_put_text(x + 2, y + 4 + row, line, w - 4);
+        row++;
+    }
+
+    buf_draw_hline(x + 1, y + 10, w - 2, '-');
+    buf_put_text(x + 2, y + 10, " buy bait <name> <qty> | store rod | close ", w - 4);
+}
+
+void draw_modal_help(void) {
+    int w = 60;
+    int h = 13;
+    int x = (SCREEN_COLS - w) / 2;
+    int y = (SCREEN_ROWS - h) / 2;
+
+    buf_draw_box(x, y, w, h);
+    buf_put_text(x + 24, y, " COMMANDS ", w - 26);
+    buf_put_text(x + 2, y + 1, "buy rod \"<name>\"    Beli rod", w - 4);
+    buf_put_text(x + 2, y + 2, "buy bait <name> n   Beli n umpan", w - 4);
+    buf_put_text(x + 2, y + 3, "equip rod \"<name>\"  Pakai rod", w - 4);
+    buf_put_text(x + 2, y + 4, "equip bait <name>   Pakai umpan", w - 4);
+    buf_put_text(x + 2, y + 5, "equip biome \"<nm>\"  Pindah biome", w - 4);
+    buf_put_text(x + 2, y + 6, "sell all            Jual semua ikan", w - 4);
+    buf_put_text(x + 2, y + 7, "sell <fish>         Jual 1 jenis ikan", w - 4);
+    buf_put_text(x + 2, y + 8, "store [rod|bait]    Buka/tutup toko", w - 4);
+    buf_put_text(x + 2, y + 9, "help                Buka/tutup panduan", w - 4);
+    buf_put_text(x + 2, y + 10, "save                Simpan progress", w - 4);
+    buf_put_text(x + 2, y + 11, "close / q           Tutup modal / keluar", w - 4);
+}
+
+void render_frame(const UserState *user, const CatchLog *log, ModalType modal, const char *status_msg) {
+    buf_clear();
+    draw_base_layout(user, log, status_msg);
+
+    if (modal == MODAL_STORE_ROD) {
+        draw_modal_store_rod(user);
+    } else if (modal == MODAL_STORE_BAIT) {
+        draw_modal_store_bait(user);
+    } else if (modal == MODAL_HELP) {
+        draw_modal_help();
+    }
+
+    printf("\033[H");
+    for (int r = 0; r < SCREEN_ROWS; r++) {
+        printf("%s\n", screen_buf[r]);
+    }
+    fflush(stdout);
+}
