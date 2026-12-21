@@ -166,7 +166,7 @@ int command_equip(UserState *user, const char *type, const char *name) {
     return 1;
 }
 
-int command_handle(UserState *user, const char *input) {
+int command_handle(UserState *user, ModalType *modal, const char *input) {
     char cmd[32] = {0};
     char type[32] = {0};
     char name[64] = {0};
@@ -185,6 +185,25 @@ int command_handle(UserState *user, const char *input) {
 
     if (strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0) {
         return 0;
+    }
+
+    if (strcmp(cmd, "help") == 0) {
+        *modal = (*modal == MODAL_HELP) ? MODAL_NONE : MODAL_HELP;
+        return 1;
+    }
+
+    if (strcmp(cmd, "store") == 0) {
+        if (parsed >= 2 && strcmp(type, "bait") == 0) {
+            *modal = (*modal == MODAL_STORE_BAIT) ? MODAL_NONE : MODAL_STORE_BAIT;
+        } else {
+            *modal = (*modal == MODAL_STORE_ROD) ? MODAL_NONE : MODAL_STORE_ROD;
+        }
+        return 1;
+    }
+
+    if (strcmp(cmd, "close") == 0) {
+        *modal = MODAL_NONE;
+        return 1;
     }
 
     if (strcmp(cmd, "save") == 0) {
