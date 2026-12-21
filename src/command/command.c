@@ -1,0 +1,189 @@
+#include "command.h"
+#include <stdio.h>
+#include <string.h>
+
+void trim_quotes(char *s) {
+    int len = (int)strlen(s);
+    if (len >= 2 && s[0] == '"' && s[len - 1] == '"') {
+        memmove(s, s + 1, (size_t)(len - 2));
+        s[len - 2] = '\0';
+    }
+}
+
+int find_id(const char *type, const char *arg) {
+    if (strcmp(type, "rod") == 0) {
+        for (int i = 0; i < ROD_COUNT; i++) {
+            if (strcmp(ROD_CATALOG[i].name, arg) == 0) {
+                return i;
+            }
+        }
+    } else if (strcmp(type, "bait") == 0) {
+        for (int i = 0; i < BAIT_COUNT; i++) {
+            if (strcmp(BAIT_CATALOG[i].name, arg) == 0) {
+                return i;
+            }
+        }
+    } else if (strcmp(type, "biome") == 0) {
+        for (int i = 0; i < BIOME_COUNT; i++) {
+            if (strcmp(BIOME_CATALOG[i].name, arg) == 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+int command_sell_all(UserState *user) {
+    unsigned int total_earned = 0;
+    int total_sold = 0;
+
+    for (int c = 0; c < CATCH_COUNT; c++) {
+        for (int s = 0; s < SIZE_COUNT; s++) {
+            int qty = user->inventory[c][s];
+            if (qty > 0) {
+                int each = (int)(CATCH_CATALOG[c].base_value * SIZE_PRICE_MULT[s]);
+                total_earned += (unsigned int)(qty * each);
+                total_sold += qty;
+                user->inventory[c][s] = 0;
+            }
+        }
+    }
+
+    user->coins += total_earned;
+    printf("Sold %d fish for %u coins.\n", total_sold, total_earned);
+    return 1;
+}
+
+int command_buy_rod(UserState *user, const char *name) {
+    int rod_id = find_id("rod", name);
+    if (rod_id < 0) {
+        printf("Rod not found: %s\n", name);
+        return 1;
+    }
+
+    const RodDef *rod = rod_get((RodId)rod_id);
+    if (user->owned_rods[rod_id]) {
+        printf("You already own %s.\n", rod->name);
+        return 1;
+    }
+
+    if (user->coins < (unsigned int)rod->price) {
+        printf("Not enough coins for %s (need %d).\n", rod->name, rod->price);
+        return 1;
+    }
+
+    user->coins -= (unsigned int)rod->price;
+    user->owned_rods[rod_id] = 1;
+    printf("Bought %s.\n", rod->name);
+    return 1;
+}
+
+int command_buy_bait(UserState *user, const char *name, int qty) {
+    int bait_id = find_id("bait", name);
+    if (bait_id <= BAIT_NONE) {
+        printf("Bait not found: %s\n", name);
+        return 1;
+    }
+
+    if (qty <= 0) {
+        qty = 1;
+    }
+
+    const BaitDef *bait = bait_get((BaitId)bait_id);
+    unsigned int cost = (unsigned int)(bait->price * qty);
+    if (user->coins < cost) {
+        printf("Not enough coins for %dx %s (need %u).\n", qty, bait->name, cost);
+        return 1;
+    }
+
+    user->coins -= cost;
+    user->bait_stock[bait_id] += qty;
+    printf("Bought %dx %s (stock: %d).\n", qty, bait->name, user->bait_stock[bait_id]);
+    return 1;
+}
+
+int command_equip(UserState *user, const char *type, const char *name) {
+    int id = find_id(type, name);
+    if (id < 0) {
+        printf("%s not found: %s\n", type, name);
+        return 1;
+    }
+
+    if (strcmp(type, "rod") == 0) {
+        const RodDef *rod = rod_get((RodId)id);
+        if (!user->owned_rods[id]) {
+            printf("You don't own %s.\n", rod->name);
+            return 1;
+        }
+        user->equipped_rod = (RodId)id;
+        printf("Equipped %s.\n", rod->name);
+        return 1;
+    }
+
+    if (strcmp(type, "bait") == 0) {
+        const BaitDef *bait = bait_get((BaitId)id);
+        if (id != BAIT_NONE && user->bait_stock[id] <= 0) {
+            printf("No stock for %s.\n", bait->name);
+            return 1;
+        }
+        user->equipped_bait = (BaitId)id;
+        printf("Equipped %s.\n", bait->name);
+        return 1;
+    }
+
+    if (strcmp(type, "biome") == 0) {
+        const BiomeDef *biome = biome_get(id);
+        if (!is_biome_unlocked(id, user->total_catches)) {
+            printf("%s is locked (need %d catches).\n", biome->name, biome->unlock_catches);
+            return 1;
+        }
+        user->current_biome = (BiomeId)id;
+        printf("Moved to %s.\n", biome->name);
+        return 1;
+    }
+
+    printf("Unknown command.\n");
+    return 1;
+}
+
+int command_handle(UserState *user, const char *input) {
+    char cmd[32] = {0};
+    char type[32] = {0};
+    char name[64] = {0};
+    int qty = 1;
+
+    int parsed = sscanf(input, "%31s %31s \"%63[^\"]\" %d", cmd, type, name, &qty);
+    if (parsed < 3) {
+        parsed = sscanf(input, "%31s %31s %63s %d", cmd, type, name, &qty);
+    }
+
+    if (parsed <= 0) {
+        return 1;
+    }
+
+    trim_quotes(name);
+
+    if (strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0) {
+        return 0;
+    }
+
+    if (strcmp(cmd, "sell") == 0) {
+        return command_sell_all(user);
+    }
+
+    if (strcmp(cmd, "buy") == 0 && parsed >= 3) {
+        if (strcmp(type, "rod") == 0) {
+            return command_buy_rod(user, name);
+        }
+        if (strcmp(type, "bait") == 0) {
+            return command_buy_bait(user, name, qty);
+        }
+    }
+
+    if (strcmp(cmd, "equip") == 0 && parsed >= 3) {
+        return command_equip(user, type, name);
+    }
+
+    printf("Unknown command.\n");
+    return 1;
+}
