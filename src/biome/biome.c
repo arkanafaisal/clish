@@ -35,15 +35,3 @@ int is_biome_unlocked(BiomeId biome_id, int total_catches) {
     }
     return total_catches >= BIOME_CATALOG[biome_id].unlock_catches;
 }
-
-BiomeId get_highest_unlocked_biome(int total_catches) {
-    BiomeId highest = BIOME_RIVER;
-    for (int b = 0; b < BIOME_COUNT; b++) {
-        if (total_catches >= BIOME_CATALOG[b].unlock_catches) {
-            highest = (BiomeId)b;
-        } else {
-            break;
-        }
-    }
-    return highest;
-}
