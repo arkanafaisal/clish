@@ -175,16 +175,19 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     buf_draw_hline(27, 2, 60, '-');
 
     int inv_shown = 0;
-    for (int c = 0; c < CATCH_COUNT && inv_shown < 22; c++) {
-        for (int s = 0; s < SIZE_COUNT && inv_shown < 22; s++) {
-            int qty = user->inventory[c][s];
-            if (qty > 0) {
-                int col_x = (inv_shown < 11) ? 28 : 58;
-                int row_y = 3 + (inv_shown % 11);
-                snprintf(line, sizeof(line), "%-11s (%-6s) x%d",
-                         CATCH_CATALOG[c].name, SIZE_NAME[s], qty);
-                buf_put_text(col_x, row_y, line, 28);
-                inv_shown++;
+    for (int r = RARITY_MYTHIC; r >= RARITY_COMMON && inv_shown < 22; r--) {
+        for (int s = SIZE_TITAN; s >= SIZE_TINY && inv_shown < 22; s--) {
+            for (int b = BIOME_ABYSS_SEA; b >= BIOME_RIVER && inv_shown < 22; b--) {
+                int c = b * CATCH_PER_BIOME + r;
+                int qty = user->inventory[c][s];
+                if (qty > 0) {
+                    int col_x = (inv_shown < 11) ? 28 : 58;
+                    int row_y = 3 + (inv_shown % 11);
+                    snprintf(line, sizeof(line), "%-11s (%-6s) x%d",
+                             CATCH_CATALOG[c].name, SIZE_NAME[s], qty);
+                    buf_put_text(col_x, row_y, line, 28);
+                    inv_shown++;
+                }
             }
         }
     }
