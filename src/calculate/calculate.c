@@ -19,7 +19,7 @@ int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, 
     }
 
     int catch_count = (int)(elapsed_ms / (unsigned int)delay_ms);
-    *last_time_ms += (unsigned int)(catch_count * delay_ms);
+    *last_time_ms = now_ms;
     return catch_count;
 }
 
