@@ -179,11 +179,7 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     buf_put_char(59, 27, '+');
     buf_put_char(87, 27, '+');
 
-    if (status_msg && status_msg[0] != '\0') {
-        buf_put_text(2, 28, status_msg, 84);
-    } else {
-        buf_put_text(2, 28, "Commands: buy | equip | sell | store | help | save | quit", 84);
-    }
+    buf_put_text(2, 28, "Commands: help | sell | equip | buy | store | save | quit", 84);
 }
 
 void draw_modal_store_rod(const UserState *user) {
@@ -282,6 +278,9 @@ void render_frame(const UserState *user, const CatchLog *log, ModalType modal, c
 
     for (int r = 0; r < SCREEN_ROWS - 1; r++) {
         printf("%s\n", screen_buf[r]);
+    }
+    if (status_msg && status_msg[0] != '\0') {
+        printf("%s\n", status_msg);
     }
     printf("> ");
     fflush(stdout);

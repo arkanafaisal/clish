@@ -27,7 +27,7 @@ int find_id(const char *type, const char *arg) {
     return -1;
 }
 
-int command_sell(UserState *user, const char *target) {
+int command_sell(UserState *user, const char *target, char *status_msg, int status_size) {
     unsigned int total_earned = 0;
     int total_sold = 0;
 
@@ -44,13 +44,13 @@ int command_sell(UserState *user, const char *target) {
             }
         }
         user->coins += total_earned;
-        printf("Sold %d fish for %u coins.\n", total_sold, total_earned);
+        snprintf(status_msg, (size_t)status_size, "Sold %d fish for %u coins.", total_sold, total_earned);
         return 1;
     }
 
     int catch_id = find_id("catch", target);
     if (catch_id < 0) {
-        printf("Fish not found: %s\n", target);
+        snprintf(status_msg, (size_t)status_size, "Fish not found: %s", target);
         return 1;
     }
 
@@ -65,108 +65,106 @@ int command_sell(UserState *user, const char *target) {
     }
 
     if (total_sold == 0) {
-        printf("You don't have any %s.\n", CATCH_CATALOG[catch_id].name);
+        snprintf(status_msg, (size_t)status_size, "You don't have any %s.", CATCH_CATALOG[catch_id].name);
         return 1;
     }
 
     user->coins += total_earned;
-    printf("Sold %dx %s for %u coins.\n", total_sold, CATCH_CATALOG[catch_id].name, total_earned);
+    snprintf(status_msg, (size_t)status_size, "Sold %dx %s for %u coins.", total_sold, CATCH_CATALOG[catch_id].name, total_earned);
     return 1;
 }
 
-int command_buy_rod(UserState *user, const char *name) {
+int command_buy_rod(UserState *user, const char *name, char *status_msg, int status_size) {
     int rod_id = find_id("rod", name);
     if (rod_id < 0) {
-        printf("Rod not found: %s\n", name);
+        snprintf(status_msg, (size_t)status_size, "Rod not found: %s", name);
         return 1;
     }
 
     const RodDef *rod = rod_get((RodId)rod_id);
     if (user->owned_rods[rod_id]) {
-        printf("You already own %s.\n", rod->name);
+        snprintf(status_msg, (size_t)status_size, "You already own %s.", rod->name);
         return 1;
     }
 
     if (user->coins < (unsigned int)rod->price) {
-        printf("Not enough coins for %s (need %d).\n", rod->name, rod->price);
+        snprintf(status_msg, (size_t)status_size, "Not enough coins for %s (need %d).", rod->name, rod->price);
         return 1;
     }
 
     user->coins -= (unsigned int)rod->price;
     user->owned_rods[rod_id] = 1;
-    printf("Bought %s.\n", rod->name);
+    snprintf(status_msg, (size_t)status_size, "Bought %s.", rod->name);
     return 1;
 }
 
-int command_buy_bait(UserState *user, const char *name, int qty) {
+int command_buy_bait(UserState *user, const char *name, int qty, char *status_msg, int status_size) {
     int bait_id = find_id("bait", name);
     if (bait_id <= BAIT_NONE) {
-        printf("Bait not found: %s\n", name);
+        snprintf(status_msg, (size_t)status_size, "Bait not found: %s", name);
         return 1;
-    }
-
-    if (qty <= 0) {
-        qty = 1;
     }
 
     const BaitDef *bait = bait_get((BaitId)bait_id);
     unsigned int cost = (unsigned int)(bait->price * qty);
     if (user->coins < cost) {
-        printf("Not enough coins for %dx %s (need %u).\n", qty, bait->name, cost);
+        snprintf(status_msg, (size_t)status_size, "Not enough coins for %dx %s (need %u).", qty, bait->name, cost);
         return 1;
     }
 
     user->coins -= cost;
     user->bait_stock[bait_id] += qty;
-    printf("Bought %dx %s (stock: %d).\n", qty, bait->name, user->bait_stock[bait_id]);
+    snprintf(status_msg, (size_t)status_size, "Bought %dx %s (stock: %d).", qty, bait->name, user->bait_stock[bait_id]);
     return 1;
 }
 
-int command_equip(UserState *user, const char *type, const char *name) {
+int command_equip(UserState *user, const char *type, const char *name, char *status_msg, int status_size) {
     int id = find_id(type, name);
     if (id < 0) {
-        printf("%s not found: %s\n", type, name);
+        snprintf(status_msg, (size_t)status_size, "%s not found: %s", type, name);
         return 1;
     }
 
     if (strcmp(type, "rod") == 0) {
         const RodDef *rod = rod_get((RodId)id);
         if (!user->owned_rods[id]) {
-            printf("You don't own %s.\n", rod->name);
+            snprintf(status_msg, (size_t)status_size, "You don't own %s.", rod->name);
             return 1;
         }
         user->equipped_rod = (RodId)id;
-        printf("Equipped %s.\n", rod->name);
+        snprintf(status_msg, (size_t)status_size, "Equipped %s.", rod->name);
         return 1;
     }
 
     if (strcmp(type, "bait") == 0) {
         const BaitDef *bait = bait_get((BaitId)id);
         if (id != BAIT_NONE && user->bait_stock[id] <= 0) {
-            printf("No stock for %s.\n", bait->name);
+            snprintf(status_msg, (size_t)status_size, "No stock for %s.", bait->name);
             return 1;
         }
         user->equipped_bait = (BaitId)id;
-        printf("Equipped %s.\n", bait->name);
+        snprintf(status_msg, (size_t)status_size, "Equipped %s.", bait->name);
         return 1;
     }
 
     if (strcmp(type, "biome") == 0) {
         const BiomeDef *biome = biome_get((BiomeId)id);
         if (!is_biome_unlocked((BiomeId)id, user->total_catches)) {
-            printf("%s is locked (need %d catches).\n", biome->name, biome->unlock_catches);
+            snprintf(status_msg, (size_t)status_size, "%s is locked (need %d catches).", biome->name, biome->unlock_catches);
             return 1;
         }
         user->current_biome = (BiomeId)id;
-        printf("Moved to %s.\n", biome->name);
+        snprintf(status_msg, (size_t)status_size, "Moved to %s.", biome->name);
         return 1;
     }
 
-    printf("Unknown command.\n");
+    snprintf(status_msg, (size_t)status_size, "Unknown command.");
     return 1;
 }
 
-int command_handle(UserState *user, ModalType *modal, const char *input) {
+int command_handle(UserState *user, ModalType *modal, const char *input, char *status_msg, int status_size) {
+    status_msg[0] = '\0';
+
     char cmd[32] = {0};
     char type[32] = {0};
     char name[64] = {0};
@@ -210,31 +208,31 @@ int command_handle(UserState *user, ModalType *modal, const char *input) {
 
     if (strcmp(cmd, "save") == 0 && parsed == 1) {
         if (save_user(user)) {
-            printf("Game saved.\n");
+            snprintf(status_msg, (size_t)status_size, "Game saved.");
         } else {
-            printf("Failed to save.\n");
+            snprintf(status_msg, (size_t)status_size, "Failed to save.");
         }
         return 1;
     }
 
     if (strcmp(cmd, "sell") == 0 && parsed == 2) {
         trim_quotes(type);
-        return command_sell(user, type);
+        return command_sell(user, type, status_msg, status_size);
     }
 
     if (strcmp(cmd, "buy") == 0) {
         if (strcmp(type, "rod") == 0 && parsed == 3) {
-            return command_buy_rod(user, name);
+            return command_buy_rod(user, name, status_msg, status_size);
         }
         if (strcmp(type, "bait") == 0 && parsed == 4 && qty > 0) {
-            return command_buy_bait(user, name, qty);
+            return command_buy_bait(user, name, qty, status_msg, status_size);
         }
     }
 
     if (strcmp(cmd, "equip") == 0 && parsed == 3) {
-        return command_equip(user, type, name);
+        return command_equip(user, type, name, status_msg, status_size);
     }
 
-    printf("Unknown command.\n");
+    snprintf(status_msg, (size_t)status_size, "Unknown command.");
     return 1;
 }

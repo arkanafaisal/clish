@@ -43,7 +43,7 @@ int main(void) {
         unsigned int current_ms = now_ms();
         calculate_catches(&user, &last_time_ms, current_ms, &log);
 
-        int running = command_handle(&user, &modal, input);
+        int running = command_handle(&user, &modal, input, status_msg, (int)sizeof(status_msg));
 
         if (current_ms - last_save_ms >= AUTO_SAVE_MS) {
             save_user(&user);
