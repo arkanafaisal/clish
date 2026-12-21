@@ -1,9 +1,9 @@
 #ifndef SPRITE_H
 #define SPRITE_H
 
-#include "rod.h"
-#include "bait.h"
-#include "biome.h"
+#include "rod/rod.h"
+#include "bait/bait.h"
+#include "biome/biome.h"
 
 #define ROD_SPRITE_ROWS 7
 #define BAIT_SPRITE_ROWS 3

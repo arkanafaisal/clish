@@ -1,7 +1,7 @@
 #ifndef RENDER_H
 #define RENDER_H
 
-#include "user.h"
+#include "user/user.h"
 
 #define SCREEN_COLS 88
 #define SCREEN_ROWS 31

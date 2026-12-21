@@ -1,7 +1,7 @@
 #ifndef INVENTORY_H
 #define INVENTORY_H
 
-#include "user.h"
+#include "user/user.h"
 
 #define INV_PAGE_SIZE 20
 

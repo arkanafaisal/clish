@@ -1,10 +1,10 @@
 #ifndef USER_H
 #define USER_H
 
-#include "rod.h"
-#include "bait.h"
-#include "biome.h"
-#include "catch.h"
+#include "rod/rod.h"
+#include "bait/bait.h"
+#include "biome/biome.h"
+#include "catch/catch.h"
 
 typedef struct {
     RodId equipped_rod;

@@ -1,7 +1,7 @@
 #include "command.h"
-#include "save.h"
-#include "calculate.h"
-#include "inventory.h"
+#include "save/save.h"
+#include "calculate/calculate.h"
+#include "inventory/inventory.h"
 #include <stdio.h>
 #include <string.h>
 

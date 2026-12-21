@@ -1,7 +1,7 @@
 #ifndef CATCH_H
 #define CATCH_H
 
-#include "biome.h"
+#include "biome/biome.h"
 
 #define RARITY_ROLL_SCALE 10000
 #define RARITY_COUNT 6

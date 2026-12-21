@@ -3,11 +3,11 @@
 #include <string.h>
 #include <time.h>
 
-#include "user.h"
-#include "save.h"
-#include "calculate.h"
-#include "render.h"
-#include "command.h"
+#include "user/user.h"
+#include "save/save.h"
+#include "calculate/calculate.h"
+#include "render/render.h"
+#include "command/command.h"
 
 unsigned int now_ms(time_t start_time) {
     return (unsigned int)(time(NULL) - start_time) * 1000;
