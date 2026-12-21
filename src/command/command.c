@@ -190,15 +190,17 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
         return 1;
     }
 
-    if (strcmp(cmd, "store") == 0 && parsed == 2) {
-        if (strcmp(type, "rod") == 0) {
+    if (strcmp(cmd, "store") == 0) {
+        if (parsed == 2 && strcmp(type, "rod") == 0) {
             *modal = MODAL_STORE_ROD;
             return 1;
         }
-        if (strcmp(type, "bait") == 0) {
+        if (parsed == 2 && strcmp(type, "bait") == 0) {
             *modal = MODAL_STORE_BAIT;
             return 1;
         }
+        snprintf(status_msg, (size_t)status_size, "Usage: store rod | store bait");
+        return 1;
     }
 
     if (strcmp(cmd, "close") == 0 && parsed == 1) {
@@ -215,22 +217,32 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
         return 1;
     }
 
-    if (strcmp(cmd, "sell") == 0 && parsed == 2) {
-        trim_quotes(type);
-        return command_sell(user, type, status_msg, status_size);
+    if (strcmp(cmd, "sell") == 0) {
+        if (parsed == 2) {
+            trim_quotes(type);
+            return command_sell(user, type, status_msg, status_size);
+        }
+        snprintf(status_msg, (size_t)status_size, "Usage: sell all | sell <fish>");
+        return 1;
     }
 
     if (strcmp(cmd, "buy") == 0) {
-        if (strcmp(type, "rod") == 0 && parsed == 3) {
+        if (parsed == 3 && strcmp(type, "rod") == 0) {
             return command_buy_rod(user, name, status_msg, status_size);
         }
-        if (strcmp(type, "bait") == 0 && parsed == 4 && qty > 0) {
+        if (parsed == 4 && strcmp(type, "bait") == 0 && qty > 0) {
             return command_buy_bait(user, name, qty, status_msg, status_size);
         }
+        snprintf(status_msg, (size_t)status_size, "Usage: buy rod \"<name>\" | buy bait <name> <qty>");
+        return 1;
     }
 
-    if (strcmp(cmd, "equip") == 0 && parsed == 3) {
-        return command_equip(user, type, name, status_msg, status_size);
+    if (strcmp(cmd, "equip") == 0) {
+        if (parsed == 3) {
+            return command_equip(user, type, name, status_msg, status_size);
+        }
+        snprintf(status_msg, (size_t)status_size, "Usage: equip rod \"<name>\" | equip bait <name> | equip biome \"<name>\"");
+        return 1;
     }
 
     snprintf(status_msg, (size_t)status_size, "Unknown command.");
