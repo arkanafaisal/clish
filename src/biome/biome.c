@@ -2,15 +2,15 @@
 #include <string.h>
 
 const BiomeDef BIOME_CATALOG[BIOME_COUNT] = {
-    { BIOME_RIVER,      "River",      0    },
-    { BIOME_LAKE,       "Lake",       50   },
-    { BIOME_CORAL,      "Coral",      150  },
-    { BIOME_SEA,        "Sea",        350  },
-    { BIOME_OCEAN,      "Ocean",      700  },
-    { BIOME_DEEP_SEA,   "Deep Sea",   1300 },
-    { BIOME_FROZEN_SEA, "Frozen Sea", 2300 },
-    { BIOME_LAVA_SEA,   "Lava Sea",   4000 },
-    { BIOME_ABYSS_SEA,  "Abyss Sea",  7000 }
+    { BIOME_RIVER,      "river",      0    },
+    { BIOME_LAKE,       "lake",       50   },
+    { BIOME_CORAL,      "coral",      150  },
+    { BIOME_SEA,        "sea",        350  },
+    { BIOME_OCEAN,      "ocean",      700  },
+    { BIOME_DEEP_SEA,   "deep sea",   1300 },
+    { BIOME_FROZEN_SEA, "frozen sea", 2300 },
+    { BIOME_LAVA_SEA,   "lava sea",   4000 },
+    { BIOME_ABYSS_SEA,  "abyss sea",  7000 }
 };
 
 const BiomeDef *biome_get(BiomeId biome_id) {

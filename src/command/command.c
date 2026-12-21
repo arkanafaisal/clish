@@ -89,7 +89,7 @@ int command_sell(UserState *user, const char *target, const char *size_name, cha
 
 int command_buy_rod(UserState *user, const char *name, char *status_msg, int status_size) {
     char full_name[64];
-    snprintf(full_name, sizeof(full_name), "%s Rod", name);
+    snprintf(full_name, sizeof(full_name), "%s rod", name);
     int rod_id = find_id("rod", full_name);
     if (rod_id < 0) {
         snprintf(status_msg, (size_t)status_size, "Rod not found: %s", name);
@@ -137,13 +137,13 @@ int command_equip(UserState *user, const char *type, const char *name, char *sta
     int id = -1;
     if (strcmp(type, "rod") == 0) {
         char full_name[64];
-        snprintf(full_name, sizeof(full_name), "%s Rod", name);
+        snprintf(full_name, sizeof(full_name), "%s rod", name);
         id = find_id("rod", full_name);
     } else if (strcmp(type, "biome") == 0) {
         id = find_id("biome", name);
         if (id < 0) {
             char full_name[64];
-            snprintf(full_name, sizeof(full_name), "%s Sea", name);
+            snprintf(full_name, sizeof(full_name), "%s sea", name);
             id = find_id("biome", full_name);
         }
     } else {

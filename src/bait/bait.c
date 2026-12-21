@@ -3,12 +3,12 @@
 #include <string.h>
 
 const BaitDef BAIT_CATALOG[BAIT_COUNT] = {
-    { BAIT_NONE,      "None",      1,  0   },
-    { BAIT_WORM,      "Worm",      2,  15  },
-    { BAIT_SHRIMP,    "Shrimp",    4,  45  },
-    { BAIT_SQUID,     "Squid",     8,  130 },
-    { BAIT_OCTOPUS,   "Octopus",   15, 360 },
-    { BAIT_LEVIATHAN, "Leviathan", 30, 950 }
+    { BAIT_NONE,      "none",      1,  0   },
+    { BAIT_WORM,      "worm",      2,  15  },
+    { BAIT_SHRIMP,    "shrimp",    4,  45  },
+    { BAIT_SQUID,     "squid",     8,  130 },
+    { BAIT_OCTOPUS,   "octopus",   15, 360 },
+    { BAIT_LEVIATHAN, "leviathan", 30, 950 }
 };
 
 const int SIZE_BASE_WEIGHT[SIZE_COUNT] = {
@@ -32,7 +32,7 @@ const float SIZE_PRICE_MULT[SIZE_COUNT] = {
 };
 
 const char *SIZE_NAME[SIZE_COUNT] = {
-    "Tiny", "Small", "Normal", "Large", "Huge", "Giant", "Titan"
+    "tiny", "small", "normal", "large", "huge", "giant", "titan"
 };
 
 const BaitDef *bait_get(BaitId id) {
