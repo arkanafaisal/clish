@@ -33,7 +33,11 @@ int main(void) {
 
     int running = 1;
     do {
+#ifdef _WIN32
         system("cls");
+#else
+        system("clear");
+#endif
         render_frame(&user, &log, modal, biome_page, inv_page, status_msg);
 
         if (!fgets(input, sizeof(input), stdin)) {
