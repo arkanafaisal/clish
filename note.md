@@ -1,21 +1,15 @@
-add sprites
+info modal (chances, multiplier, max elapsed time, fish price)
 
-differentiate close & quit
-store != close store
+inventory page
 
-command invalid argument (no fallback)
-persist error message
+lock fish
 
-logs section label = "logs - elapsed_time (+ count)"
-sort by rarity & size (or value) logs
 
-sell fishname size (without size = all size)
 
-no bait unlimited symbol
 
-save on quit
+pointer, malloc, linked list & operations, 
 
-pointer cleanup
+cleanup
 
 comments
 
