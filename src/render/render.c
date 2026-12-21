@@ -135,8 +135,15 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     snprintf(line, sizeof(line), "Size : x%d", bait->size_luck_mult);
     buf_put_text(10, 13, line, 15);
 
+    int inv_total = 0;
+    for (int c = 0; c < CATCH_COUNT; c++) {
+        for (int s = 0; s < SIZE_COUNT; s++) {
+            inv_total += user->inventory[c][s];
+        }
+    }
+
     buf_put_text(28, 1, "INVENTORY", 20);
-    snprintf(line, sizeof(line), "Coins: %u | Total Catch: %d", user->coins, user->total_catches);
+    snprintf(line, sizeof(line), "Coins: %u | Fish: %d", user->coins, inv_total);
     int coin_len = (int)strlen(line);
     if (coin_len > 38) {
         coin_len = 38;
@@ -171,7 +178,13 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     buf_put_char(87, 14, '+');
 
     snprintf(line, sizeof(line), "BIOME: %s", biome->name);
-    buf_put_text(2, 15, line, 56);
+    buf_put_text(2, 15, line, 30);
+    snprintf(line, sizeof(line), "Total Caught: %d", user->total_catches);
+    int tc_len = (int)strlen(line);
+    if (tc_len > 24) {
+        tc_len = 24;
+    }
+    buf_put_text(58 - tc_len, 15, line, 24);
     buf_draw_hline(1, 16, 58, '-');
 
     for (int r = 0; r < BIOME_SPRITE_ROWS; r++) {

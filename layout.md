@@ -4,7 +4,7 @@
 
 ```text
 +-------------------------+------------------------------------------------------------+
-| EQUIPMENT               | INVENTORY                   Coins: 1,250 | Total Catch: 42 |
+| EQUIPMENT               | INVENTORY                        Coins: 1,250 | Fish: 11   |
 |-------------------------|------------------------------------------------------------|
 | +-----+ Bamboo Rod      | Carp        (Normal) x3         Trout       (Small)  x1    |
 | |     | Luck : x1       | Carp        (Giant)  x1         Perch       (Normal) x2    |
@@ -18,7 +18,7 @@
 | |   |   Stock: 12       |                                                            |
 | +---+   Size : x2       |                                                            |
 +-------------------------+--------------------------------+---------------------------+
-| BIOME: River                                             | LOGS (last 10)            |
+| BIOME: River                            Total Caught: 42 | LOGS - 15s (+10)          |
 |----------------------------------------------------------|---------------------------|
 | Common    : Carp                                         | Tiny Carp                 |
 | Uncommon  : Crab                                         | Giant Crab                |
