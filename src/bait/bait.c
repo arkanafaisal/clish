@@ -3,7 +3,7 @@
 #include <string.h>
 
 const BaitDef BAIT_CATALOG[BAIT_COUNT] = {
-    { BAIT_NONE,      "No Bait",   1,  0   },
+    { BAIT_NONE,      "None",      1,  0   },
     { BAIT_WORM,      "Worm",      2,  15  },
     { BAIT_SHRIMP,    "Shrimp",    4,  45  },
     { BAIT_SQUID,     "Squid",     8,  130 },

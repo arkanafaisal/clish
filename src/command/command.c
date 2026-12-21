@@ -3,14 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 
-void trim_quotes(char *s) {
-    int len = (int)strlen(s);
-    if (len >= 2 && s[0] == '"' && s[len - 1] == '"') {
-        memmove(s, s + 1, (size_t)(len - 2));
-        s[len - 2] = '\0';
-    }
-}
-
 int find_id(const char *type, const char *arg) {
     if (strcmp(type, "rod") == 0) {
         return rod_find_by_name(arg);
@@ -96,7 +88,9 @@ int command_sell(UserState *user, const char *target, const char *size_name, cha
 }
 
 int command_buy_rod(UserState *user, const char *name, char *status_msg, int status_size) {
-    int rod_id = find_id("rod", name);
+    char full_name[64];
+    snprintf(full_name, sizeof(full_name), "%s Rod", name);
+    int rod_id = find_id("rod", full_name);
     if (rod_id < 0) {
         snprintf(status_msg, (size_t)status_size, "Rod not found: %s", name);
         return 1;
@@ -140,7 +134,22 @@ int command_buy_bait(UserState *user, const char *name, int qty, char *status_ms
 }
 
 int command_equip(UserState *user, const char *type, const char *name, char *status_msg, int status_size) {
-    int id = find_id(type, name);
+    int id = -1;
+    if (strcmp(type, "rod") == 0) {
+        char full_name[64];
+        snprintf(full_name, sizeof(full_name), "%s Rod", name);
+        id = find_id("rod", full_name);
+    } else if (strcmp(type, "biome") == 0) {
+        id = find_id("biome", name);
+        if (id < 0) {
+            char full_name[64];
+            snprintf(full_name, sizeof(full_name), "%s Sea", name);
+            id = find_id("biome", full_name);
+        }
+    } else {
+        id = find_id(type, name);
+    }
+
     if (id < 0) {
         snprintf(status_msg, (size_t)status_size, "%s not found: %s", type, name);
         return 1;
@@ -191,16 +200,10 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
     char name[64] = {0};
     int qty = 0;
 
-    int parsed = sscanf(input, "%31s %31s \"%63[^\"]\" %d", cmd, type, name, &qty);
-    if (parsed < 3) {
-        parsed = sscanf(input, "%31s %31s %63s %d", cmd, type, name, &qty);
-    }
-
+    int parsed = sscanf(input, "%31s %31s %63s %d", cmd, type, name, &qty);
     if (parsed <= 0) {
         return 1;
     }
-
-    trim_quotes(name);
 
     if ((strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0) && parsed == 1) {
         return 0;
@@ -240,11 +243,9 @@ int command_handle(UserState *user, ModalType *modal, const char *input, char *s
 
     if (strcmp(cmd, "sell") == 0) {
         if (parsed == 2) {
-            trim_quotes(type);
             return command_sell(user, type, NULL, status_msg, status_size);
         }
         if (parsed == 3 && strcmp(type, "all") != 0) {
-            trim_quotes(type);
             return command_sell(user, type, name, status_msg, status_size);
         }
         snprintf(status_msg, (size_t)status_size, "Usage: sell all | sell <fish> | sell <fish> <size>");
