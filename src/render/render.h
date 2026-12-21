@@ -12,6 +12,7 @@ typedef enum {
     MODAL_STORE_ROD,
     MODAL_STORE_BAIT,
     MODAL_STORE_BIOME,
+    MODAL_INVENTORY,
     MODAL_HELP
 } ModalType;
 
@@ -33,6 +34,7 @@ void catch_log_init(CatchLog *log);
 void catch_log_clear(CatchLog *log);
 void catch_log_reset(CatchLog *log, int elapsed_sec, int last_count);
 void catch_log_insert(CatchLog *log, int catch_id, Rarity rarity, FishSize size);
-void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, const char *status_msg);
+int inv_count_entries(const UserState *user);
+void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, int inv_page, const char *status_msg);
 
 #endif

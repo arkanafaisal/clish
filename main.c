@@ -25,6 +25,7 @@ int main(void) {
     time_t start_time = time(NULL);
     ModalType modal = MODAL_NONE;
     int biome_page = (int)user.current_biome;
+    int inv_page = 0;
     unsigned int last_time_ms = now_ms(start_time);
     char input[128];
     char status_msg[96];
@@ -33,7 +34,7 @@ int main(void) {
     int running = 1;
     do {
         system("cls");
-        render_frame(&user, &log, modal, biome_page, status_msg);
+        render_frame(&user, &log, modal, biome_page, inv_page, status_msg);
 
         if (!fgets(input, sizeof(input), stdin)) {
             break;
@@ -45,7 +46,7 @@ int main(void) {
         input[strcspn(input, "\r\n")] = '\0';
 
         unsigned int current_ms = now_ms(start_time);
-        running = command_handle(&user, &modal, &biome_page, &last_time_ms, current_ms, &log, input, status_msg, (int)sizeof(status_msg));
+        running = command_handle(&user, &modal, &biome_page, &inv_page, &last_time_ms, current_ms, &log, input, status_msg, (int)sizeof(status_msg));
     } while (running);
 
     catch_log_clear(&log);

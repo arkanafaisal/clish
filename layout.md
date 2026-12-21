@@ -104,7 +104,23 @@
 
 *(Jika terkunci, pojok kanan atas menampilkan `[LOCKED 42/50]`.)*
 
-## 5. Modal Help / Command (`62 × 16`)
+## 5. Modal Inventory (`64 × 15`, 20 item per halaman)
+
+```text
+            +------------------- INVENTORY (1/2) -------------------+
+            | Coins: 1,250 | Entries: 26                            |
+            |-------------------------------------------------------|
+            | koi         (titan ) x1      catfish     (large ) x2  |
+            | koi         (normal) x1      catfish     (normal) x3  |
+            | tench       (giant ) x1      crab        (small ) x4  |
+            | eel         (huge  ) x1      carp        (normal) x9  |
+            | ...                                                   |
+            |-------------------------------------------------------|
+            | prev | next | sell <fish> [size] | close              |
+            +-------------------------------------------------------+
+```
+
+## 6. Modal Help / Command (`62 × 16`)
 
 ```text
              +------------------- COMMANDS -------------------+

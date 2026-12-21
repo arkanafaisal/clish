@@ -401,6 +401,73 @@ void draw_modal_store_biome(const UserState *user, int biome_page) {
     buf_put_text(x + 2, y + 14, "prev | next | use biome <name> | close", w - 4);
 }
 
+int inv_count_entries(const UserState *user) {
+    int count = 0;
+    for (int c = 0; c < CATCH_COUNT; c++) {
+        for (int s = 0; s < SIZE_COUNT; s++) {
+            if (user->inventory[c][s] > 0) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+void draw_modal_inventory(const UserState *user, int inv_page) {
+    int per_page = 20;
+    int total_entries = inv_count_entries(user);
+    int total_pages = (total_entries > 0) ? ((total_entries + per_page - 1) / per_page) : 1;
+    if (inv_page < 0 || inv_page >= total_pages) {
+        inv_page = 0;
+    }
+
+    int w = 64;
+    int h = 15;
+    int x = (SCREEN_COLS - w) / 2;
+    int y = (27 - h) / 2;
+    char line[64];
+
+    buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
+    buf_draw_box(x, y, w, h);
+
+    snprintf(line, sizeof(line), " INVENTORY (%d/%d) ", inv_page + 1, total_pages);
+    buf_put_text(x + (w - (int)strlen(line)) / 2, y, line, w - 2);
+
+    snprintf(line, sizeof(line), "Coins: %u | Entries: %d", user->coins, total_entries);
+    buf_put_text(x + 2, y + 1, line, w - 4);
+    buf_draw_hline(x + 1, y + 2, w - 2, '-');
+
+    int skip = inv_page * per_page;
+    int seen = 0;
+    int shown = 0;
+    for (int r = RARITY_MYTHIC; r >= RARITY_COMMON && shown < per_page; r--) {
+        for (int s = SIZE_TITAN; s >= SIZE_TINY && shown < per_page; s--) {
+            for (int b = BIOME_ABYSS_SEA; b >= BIOME_RIVER && shown < per_page; b--) {
+                int c = b * CATCH_PER_BIOME + r;
+                int qty = user->inventory[c][s];
+                if (qty > 0) {
+                    if (seen >= skip) {
+                        int col_x = (shown < 10) ? (x + 2) : (x + 33);
+                        int row_y = y + 3 + (shown % 10);
+                        snprintf(line, sizeof(line), "%-11s (%-6s) x%d",
+                                 CATCH_CATALOG[c].name, SIZE_NAME[s], qty);
+                        buf_put_text(col_x, row_y, line, 29);
+                        shown++;
+                    }
+                    seen++;
+                }
+            }
+        }
+    }
+
+    if (total_entries == 0) {
+        buf_put_text(x + 2, y + 3, "(empty)", w - 4);
+    }
+
+    buf_draw_hline(x + 1, y + 13, w - 2, '-');
+    buf_put_text(x + 2, y + 14, "prev | next | sell <fish> [size] | close", w - 4);
+}
+
 void draw_modal_help(void) {
     int w = 62;
     int h = 16;
@@ -426,7 +493,7 @@ void draw_modal_help(void) {
     buf_put_text(x + 2, y + 14, "q / quit / exit       Keluar program", w - 4);
 }
 
-void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, const char *status_msg) {
+void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, int inv_page, const char *status_msg) {
     buf_clear();
     draw_base_layout(user, log, status_msg);
 
@@ -439,6 +506,9 @@ void render_frame(const UserState *user, const CatchLog *log, ModalType modal, i
             break;
         case MODAL_STORE_BIOME:
             draw_modal_store_biome(user, biome_page);
+            break;
+        case MODAL_INVENTORY:
+            draw_modal_inventory(user, inv_page);
             break;
         case MODAL_HELP:
             draw_modal_help();

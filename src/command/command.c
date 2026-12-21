@@ -211,7 +211,7 @@ int command_equip(UserState *user, const char *type, const char *name, char *sta
     return 1;
 }
 
-int command_handle(UserState *user, ModalType *modal, int *biome_page, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size) {
+int command_handle(UserState *user, ModalType *modal, int *biome_page, int *inv_page, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size) {
     status_msg[0] = '\0';
 
     char cmd[32] = {0};
@@ -267,12 +267,24 @@ int command_handle(UserState *user, ModalType *modal, int *biome_page, unsigned 
         return 1;
     }
 
+    if ((strcmp(cmd, "inventory") == 0 || strcmp(cmd, "inv") == 0) && parsed == 1) {
+        *modal = MODAL_INVENTORY;
+        *inv_page = 0;
+        return 1;
+    }
+
     if (strcmp(cmd, "next") == 0 && parsed == 1) {
         if (*modal == MODAL_STORE_BIOME) {
             *biome_page = (*biome_page + 1) % BIOME_COUNT;
             return 1;
         }
-        snprintf(status_msg, (size_t)status_size, "Open a store first (e.g. store biome).");
+        if (*modal == MODAL_INVENTORY) {
+            int total_entries = inv_count_entries(user);
+            int total_pages = (total_entries > 0) ? ((total_entries + 19) / 20) : 1;
+            *inv_page = (*inv_page + 1) % total_pages;
+            return 1;
+        }
+        snprintf(status_msg, (size_t)status_size, "Open a store or inventory first.");
         return 1;
     }
 
@@ -281,7 +293,13 @@ int command_handle(UserState *user, ModalType *modal, int *biome_page, unsigned 
             *biome_page = (*biome_page + BIOME_COUNT - 1) % BIOME_COUNT;
             return 1;
         }
-        snprintf(status_msg, (size_t)status_size, "Open a store first (e.g. store biome).");
+        if (*modal == MODAL_INVENTORY) {
+            int total_entries = inv_count_entries(user);
+            int total_pages = (total_entries > 0) ? ((total_entries + 19) / 20) : 1;
+            *inv_page = (*inv_page + total_pages - 1) % total_pages;
+            return 1;
+        }
+        snprintf(status_msg, (size_t)status_size, "Open a store or inventory first.");
         return 1;
     }
 
