@@ -29,7 +29,8 @@ int main(void) {
     char status_msg[96];
     status_msg[0] = '\0';
 
-    while (1) {
+    int running = 1;
+    do {
         system("cls");
         render_frame(&user, &log, modal, biome_page, status_msg);
 
@@ -39,11 +40,8 @@ int main(void) {
         input[strcspn(input, "\r\n")] = '\0';
 
         unsigned int current_ms = now_ms();
-        int running = command_handle(&user, &modal, &biome_page, &last_time_ms, current_ms, &log, input, status_msg, (int)sizeof(status_msg));
-        if (!running) {
-            break;
-        }
-    }
+        running = command_handle(&user, &modal, &biome_page, &last_time_ms, current_ms, &log, input, status_msg, (int)sizeof(status_msg));
+    } while (running);
 
     return 0;
 }
