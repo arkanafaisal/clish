@@ -1,4 +1,5 @@
 #include "command.h"
+#include "save.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -184,6 +185,15 @@ int command_handle(UserState *user, const char *input) {
 
     if (strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0) {
         return 0;
+    }
+
+    if (strcmp(cmd, "save") == 0) {
+        if (save_user(user)) {
+            printf("Game saved.\n");
+        } else {
+            printf("Failed to save.\n");
+        }
+        return 1;
     }
 
     if (strcmp(cmd, "sell") == 0 && parsed >= 2) {
