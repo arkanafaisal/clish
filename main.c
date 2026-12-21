@@ -32,10 +32,8 @@ int main(void) {
     status_msg[0] = '\0';
 
     while (1) {
+        system("cls");
         render_frame(&user, &log, modal, status_msg);
-        printf("\033[29;5H");
-        fflush(stdout);
-
 
         if (!fgets(input, sizeof(input), stdin)) {
             break;
