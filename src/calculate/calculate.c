@@ -2,6 +2,7 @@
 
 #define MAX_ELAPSED_MS 300000
 
+/* Computes how many catches occurred since last_time_ms and updates it to now_ms. */
 int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, unsigned int now_ms) {
     if (now_ms <= *last_time_ms) {
         return 0;
@@ -23,6 +24,7 @@ int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, 
     return catch_count;
 }
 
+/* Rolls catches for elapsed time, stores them in inventory, and logs top results. */
 int calculate_catches(UserState *state, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log) {
     unsigned int elapsed_ms = (now_ms > *last_time_ms) ? (now_ms - *last_time_ms) : 0;
     if (elapsed_ms > MAX_ELAPSED_MS) {

@@ -1,5 +1,6 @@
 #include "user.h"
 
+/* Resets user state to default starting values with bamboo rod owned. */
 void user_init(UserState *user) {
     user->equipped_rod = ROD_BAMBOO;
     user->equipped_bait = BAIT_NONE;
@@ -24,6 +25,7 @@ void user_init(UserState *user) {
     }
 }
 
+/* Buys a rod; returns 1 on success, 0 if owned, -1 if insufficient coins. */
 int user_buy_rod(UserState *user, int rod_id) {
     const RodDef *rod = rod_get((RodId)rod_id);
     if (user->owned_rods[rod_id]) {
@@ -37,6 +39,7 @@ int user_buy_rod(UserState *user, int rod_id) {
     return 1;
 }
 
+/* Buys bait capped to max stock; returns 1 on success, 0 if full, -1 if short on coins. */
 int user_buy_bait(UserState *user, int bait_id, int *qty_io, unsigned int *cost_out, int *capped_out) {
     int remaining = MAX_BAIT_STOCK - user->bait_stock[bait_id];
     if (remaining <= 0) {
@@ -66,6 +69,7 @@ int user_buy_bait(UserState *user, int bait_id, int *qty_io, unsigned int *cost_
     return 1;
 }
 
+/* Equips an owned rod; returns 1 on success, 0 if not owned. */
 int user_equip_rod(UserState *user, int rod_id) {
     if (!user->owned_rods[rod_id]) {
         return 0;
@@ -74,6 +78,7 @@ int user_equip_rod(UserState *user, int rod_id) {
     return 1;
 }
 
+/* Equips bait with stock (or none); returns 1 on success, 0 if out of stock. */
 int user_equip_bait(UserState *user, int bait_id) {
     if (bait_id != BAIT_NONE && user->bait_stock[bait_id] <= 0) {
         return 0;
@@ -82,6 +87,7 @@ int user_equip_bait(UserState *user, int bait_id) {
     return 1;
 }
 
+/* Switches to an unlocked biome; returns 1 on success, 0 if locked. */
 int user_equip_biome(UserState *user, int biome_id) {
     if (!is_biome_unlocked((BiomeId)biome_id, user->total_catches)) {
         return 0;

@@ -9,10 +9,12 @@
 #include "render/render.h"
 #include "command/command.h"
 
+/* Returns elapsed milliseconds since program start. */
 unsigned int now_ms(time_t start_time) {
     return (unsigned int)(time(NULL) - start_time) * 1000;
 }
 
+/* Initializes game state and runs the main input loop until exit. */
 int main(void) {
     srand((unsigned int)time(NULL));
 

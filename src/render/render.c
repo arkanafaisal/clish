@@ -6,6 +6,7 @@
 
 char screen_buf[SCREEN_ROWS][SCREEN_COLS + 1];
 
+/* Fills the entire screen buffer with spaces and null-terminates each row. */
 void buf_clear(void) {
     for (int r = 0; r < SCREEN_ROWS; r++) {
         memset(screen_buf[r], ' ', SCREEN_COLS);
@@ -13,6 +14,7 @@ void buf_clear(void) {
     }
 }
 
+/* Writes a single character to (x, y) if within screen bounds. */
 void buf_put_char(int x, int y, char c) {
     if (x < 0 || x >= SCREEN_COLS || y < 0 || y >= SCREEN_ROWS) {
         return;
@@ -20,6 +22,7 @@ void buf_put_char(int x, int y, char c) {
     screen_buf[y][x] = c;
 }
 
+/* Writes text starting at (x, y), clipped to max_len characters. */
 void buf_put_text(int x, int y, const char *text, int max_len) {
     if (y < 0 || y >= SCREEN_ROWS || !text || max_len <= 0) {
         return;
@@ -32,12 +35,14 @@ void buf_put_text(int x, int y, const char *text, int max_len) {
     }
 }
 
+/* Draws a horizontal line of length w starting at (x, y). */
 void buf_draw_hline(int x, int y, int w, char fill) {
     for (int i = 0; i < w; i++) {
         buf_put_char(x + i, y, fill);
     }
 }
 
+/* Clears a rectangular region of the screen buffer with spaces. */
 void buf_clear_rect(int x, int y, int w, int h) {
     for (int r = 0; r < h; r++) {
         for (int c = 0; c < w; c++) {
@@ -46,6 +51,7 @@ void buf_clear_rect(int x, int y, int w, int h) {
     }
 }
 
+/* Draws an ASCII bordered box and clears its interior. */
 void buf_draw_box(int x, int y, int w, int h) {
     if (w < 2 || h < 2) {
         return;
@@ -63,6 +69,7 @@ void buf_draw_box(int x, int y, int w, int h) {
     }
 }
 
+/* Draws the equipment panel showing equipped rod and bait sprites and stats. */
 void draw_panel_equipment(const UserState *user) {
     char line[64];
     const RodDef *rod = rod_get(user->equipped_rod);
@@ -91,6 +98,7 @@ void draw_panel_equipment(const UserState *user) {
     buf_put_text(10, 13, line, 15);
 }
 
+/* Draws the inventory panel with coins, fish count, and top 22 fish. */
 void draw_panel_inventory(const UserState *user) {
     char line[64];
     int inv_total = inv_total_fish(user);
@@ -131,6 +139,7 @@ void draw_panel_inventory(const UserState *user) {
     }
 }
 
+/* Draws the biome panel with sprite background and overlaid fish rarity list. */
 void draw_panel_biome(const UserState *user) {
     char line[64];
     const BiomeDef *biome = biome_get(user->current_biome);
@@ -162,6 +171,7 @@ void draw_panel_biome(const UserState *user) {
     }
 }
 
+/* Draws the catch logs panel showing elapsed time, count, and top 10 catches. */
 void draw_panel_logs(const CatchLog *log) {
     char line[64];
 
@@ -182,6 +192,7 @@ void draw_panel_logs(const CatchLog *log) {
     }
 }
 
+/* Draws the bottom command reference bar. */
 void draw_panel_command(void) {
     buf_draw_box(0, 27, 88, 3);
     buf_put_char(0, 27, '+');
@@ -190,6 +201,7 @@ void draw_panel_command(void) {
     buf_put_text(2, 28, "Commands: help | fish | sell | use/equip | buy | store | close | save | quit/exit", 84);
 }
 
+/* Draws all base layout panels onto the screen buffer. */
 void draw_base_layout(const UserState *user, const CatchLog *log) {
     draw_panel_equipment(user);
     draw_panel_inventory(user);
@@ -198,6 +210,7 @@ void draw_base_layout(const UserState *user, const CatchLog *log) {
     draw_panel_command();
 }
 
+/* Draws the centered rod store modal with 7 side-by-side cards and sprites. */
 void draw_modal_store_rod(const UserState *user) {
     int w = 85;
     int h = 18;
@@ -254,6 +267,7 @@ void draw_modal_store_rod(const UserState *user) {
     buf_put_text(x + 2, y + 16, "buy rod <name>  |  equip rod <name>  |  store bait  |  close", w - 4);
 }
 
+/* Draws the centered bait store modal with 5 side-by-side cards and sprites. */
 void draw_modal_store_bait(const UserState *user) {
     int w = 76;
     int h = 13;
@@ -301,6 +315,7 @@ void draw_modal_store_bait(const UserState *user) {
     buf_put_text(x + 2, y + 11, "buy bait <name> <qty>  |  equip bait <name>  |  store rod  |  close", w - 4);
 }
 
+/* Draws the centered paginated biome store modal for one biome page. */
 void draw_modal_store_biome(const UserState *user, int biome_page) {
     if (biome_page < 0 || biome_page >= BIOME_COUNT) {
         biome_page = 0;
@@ -348,6 +363,7 @@ void draw_modal_store_biome(const UserState *user, int biome_page) {
     buf_put_text(x + 2, y + 14, "prev | next | use biome <name> | close", w - 4);
 }
 
+/* Draws the centered paginated inventory modal showing 20 sorted entries per page. */
 void draw_modal_inventory(const UserState *user, int inv_page) {
     int per_page = INV_PAGE_SIZE;
     int total_entries = inv_count_entries(user);
@@ -403,6 +419,7 @@ void draw_modal_inventory(const UserState *user, int inv_page) {
     buf_put_text(x + 2, y + 14, "prev | next | sell <fish> [size] | close", w - 4);
 }
 
+/* Draws the centered help modal listing all available commands. */
 void draw_modal_help(void) {
     int w = 62;
     int h = 16;
@@ -428,6 +445,7 @@ void draw_modal_help(void) {
     buf_put_text(x + 2, y + 14, "q / quit / exit       Keluar program", w - 4);
 }
 
+/* Renders the base layout, active modal overlay, status message, and input prompt. */
 void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, int inv_page, const char *status_msg) {
     buf_clear();
     draw_base_layout(user, log);

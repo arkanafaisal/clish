@@ -11,6 +11,7 @@ const RodDef ROD_CATALOG[ROD_COUNT] = {
     { ROD_ABYSSAL,    "abyssal rod",    510000, 24, 1300 }
 };
 
+/* Returns the rod definition for the given ID, defaulting to bamboo. */
 const RodDef *rod_get(RodId id) {
     if (id < 0 || id >= ROD_COUNT) {
         return &ROD_CATALOG[ROD_BAMBOO];
@@ -18,6 +19,7 @@ const RodDef *rod_get(RodId id) {
     return &ROD_CATALOG[id];
 }
 
+/* Finds a rod index by exact name, or -1 if not found. */
 int rod_find_by_name(const char *name) {
     for (int i = 0; i < ROD_COUNT; i++) {
         if (strcmp(ROD_CATALOG[i].name, name) == 0) {

@@ -89,6 +89,7 @@ const char *RARITY_NAME[RARITY_COUNT] = {
     "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
 };
 
+/* Computes scaled rarity roll weights from mythic down to common. */
 void compute_rarity_weights(int luck_mult, int out_weights[RARITY_COUNT]) {
     if (luck_mult < 1) {
         luck_mult = 1;
@@ -110,6 +111,7 @@ void compute_rarity_weights(int luck_mult, int out_weights[RARITY_COUNT]) {
     }
 }
 
+/* Rolls a random rarity using the given rod luck multiplier. */
 Rarity roll_rarity(int luck_mult) {
     int weights[RARITY_COUNT];
     compute_rarity_weights(luck_mult, weights);
@@ -127,6 +129,7 @@ Rarity roll_rarity(int luck_mult) {
     return RARITY_COMMON;
 }
 
+/* Returns the fish definition matching a biome and rarity. */
 const CatchDef *catch_get_by_biome_rarity(BiomeId biome_id, Rarity rarity) {
     if (biome_id < BIOME_RIVER || biome_id >= BIOME_COUNT) {
         biome_id = BIOME_RIVER;
@@ -142,6 +145,7 @@ const CatchDef *catch_get_by_biome_rarity(BiomeId biome_id, Rarity rarity) {
     return &CATCH_CATALOG[start];
 }
 
+/* Finds a fish index by exact name, or -1 if not found. */
 int catch_find_by_name(const char *name) {
     for (int i = 0; i < CATCH_COUNT; i++) {
         if (strcmp(CATCH_CATALOG[i].name, name) == 0) {
