@@ -1,5 +1,6 @@
 #include "calculate.h"
-#include <stdio.h>
+
+#define MAX_ELAPSED_MS 300000
 
 int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, unsigned int now_ms) {
     if (now_ms <= *last_time_ms) {
@@ -9,6 +10,9 @@ int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, 
     const RodDef *rod = rod_get(state->equipped_rod);
     int delay_ms = rod->delay_ms;
     unsigned int elapsed_ms = now_ms - *last_time_ms;
+    if (elapsed_ms > MAX_ELAPSED_MS) {
+        elapsed_ms = MAX_ELAPSED_MS;
+    }
 
     if (elapsed_ms < (unsigned int)delay_ms) {
         return 0;
@@ -20,9 +24,18 @@ int calculate_count_catches(const UserState *state, unsigned int *last_time_ms, 
 }
 
 int calculate_catches(UserState *state, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log) {
+    unsigned int elapsed_ms = (now_ms > *last_time_ms) ? (now_ms - *last_time_ms) : 0;
+    if (elapsed_ms > MAX_ELAPSED_MS) {
+        elapsed_ms = MAX_ELAPSED_MS;
+    }
+
     int catch_count = calculate_count_catches(state, last_time_ms, now_ms);
     if (catch_count == 0) {
         return 0;
+    }
+
+    if (log) {
+        catch_log_reset(log, (int)(elapsed_ms / 1000), catch_count);
     }
 
     const RodDef *rod = rod_get(state->equipped_rod);
@@ -46,9 +59,7 @@ int calculate_catches(UserState *state, unsigned int *last_time_ms, unsigned int
         state->total_catches++;
 
         if (log) {
-            char entry[32];
-            snprintf(entry, sizeof(entry), "%s %s", SIZE_NAME[s], fish->name);
-            catch_log_push(log, entry);
+            catch_log_insert(log, fish->id, r, s);
         }
     }
 

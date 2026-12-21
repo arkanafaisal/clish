@@ -64,22 +64,43 @@ void buf_draw_box(int x, int y, int w, int h) {
 
 void catch_log_init(CatchLog *log) {
     log->count = 0;
-    for (int i = 0; i < MAX_CATCH_LOGS; i++) {
-        log->entries[i][0] = '\0';
-    }
+    log->elapsed_sec = 0;
+    log->last_count = 0;
 }
 
-void catch_log_push(CatchLog *log, const char *entry) {
-    if (log->count < MAX_CATCH_LOGS) {
-        snprintf(log->entries[log->count], sizeof(log->entries[log->count]), "%s", entry);
-        log->count++;
+void catch_log_reset(CatchLog *log, int elapsed_sec, int last_count) {
+    log->count = 0;
+    log->elapsed_sec = elapsed_sec;
+    log->last_count = last_count;
+}
+
+void catch_log_insert(CatchLog *log, int catch_id, Rarity rarity, FishSize size) {
+    int pos = log->count;
+    while (pos > 0) {
+        CatchLogItem *prev = &log->items[pos - 1];
+        if (rarity > prev->rarity || (rarity == prev->rarity && size > prev->size)) {
+            pos--;
+        } else {
+            break;
+        }
+    }
+
+    if (pos >= MAX_CATCH_LOGS) {
         return;
     }
 
-    for (int i = 1; i < MAX_CATCH_LOGS; i++) {
-        strcpy(log->entries[i - 1], log->entries[i]);
+    int last = (log->count < MAX_CATCH_LOGS) ? log->count : MAX_CATCH_LOGS - 1;
+    for (int i = last; i > pos; i--) {
+        log->items[i] = log->items[i - 1];
     }
-    snprintf(log->entries[MAX_CATCH_LOGS - 1], sizeof(log->entries[MAX_CATCH_LOGS - 1]), "%s", entry);
+
+    log->items[pos].catch_id = catch_id;
+    log->items[pos].rarity = rarity;
+    log->items[pos].size = size;
+
+    if (log->count < MAX_CATCH_LOGS) {
+        log->count++;
+    }
 }
 
 void draw_base_layout(const UserState *user, const CatchLog *log, const char *status_msg) {
@@ -168,10 +189,13 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
         buf_put_text(2, 17 + i, line, 23);
     }
 
-    buf_put_text(61, 15, "LOGS (last 10)", 25);
+    snprintf(line, sizeof(line), "LOGS - %ds (+%d)", log->elapsed_sec, log->last_count);
+    buf_put_text(61, 15, line, 25);
     buf_draw_hline(60, 16, 27, '-');
     for (int i = 0; i < log->count && i < MAX_CATCH_LOGS; i++) {
-        buf_put_text(61, 17 + i, log->entries[i], 25);
+        const CatchLogItem *item = &log->items[i];
+        snprintf(line, sizeof(line), "%s %s", SIZE_NAME[item->size], CATCH_CATALOG[item->catch_id].name);
+        buf_put_text(61, 17 + i, line, 25);
     }
 
     buf_draw_box(0, 27, 88, 3);
