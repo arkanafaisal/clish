@@ -38,6 +38,10 @@ int main(void) {
         if (!fgets(input, sizeof(input), stdin)) {
             break;
         }
+        if (!strchr(input, '\n')) {
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF) {}
+        }
         input[strcspn(input, "\r\n")] = '\0';
 
         unsigned int current_ms = now_ms(start_time);
