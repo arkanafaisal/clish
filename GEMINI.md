@@ -23,3 +23,5 @@ This file contains a growing ruleset that improves over time. At session start, 
 ## Learned Rules
 
 1. [CODE] Never write any comments in code because the user explicitly prefers zero comments.
+2. [CODE] Avoid `<stdint.h>` and fixed-width types like `uint64_t` when standard C types (`unsigned int`, `unsigned short`, `int`) suffice because the user prefers simpler built-in types.
+3. [CODE] Never include non-standard/OS-specific libraries like `<windows.h>` because the user explicitly wants only standard C libraries.
