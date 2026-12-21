@@ -1,96 +1,165 @@
-# Audit Codebase `clish` terhadap Ketentuan Tugas (`README.md`)
+# Roast & Audit Codebase `clish` (v2 — Post-Refactor)
 
-Audit ini membandingkan seluruh kode di `repomix-output_3.xml` terhadap ketentuan tugas di `README.md` (termasuk rubrik 11 materi wajib untuk **Tema 9 — Tema Bebas** dan batas waktu **Rabu, 23 Desember 2026 pukul 23.59 WIB**).
+> **Konteks:** Perbandingan codebase terbaru (`repomix-output_4.xml`) terhadap `README.md` (Responsi 2), klaim di `breakdown.md`, serta **best practice standar industri bahasa C**.
+> **Sisa waktu menuju deadline (Rabu, 23 Des 2026 23.59 WIB):** ~2 hari.
 
----
-
-## 1. Belum Diimplementasi (Materi & Fitur Wajib)
-
-Saat ini ada **5 materi wajib** yang belum ada atau belum memenuhi standar minimal—total potensi kehilangan mencapai **26 dari 60 poin** di komponen Penerapan Materi:
-
-| No | Materi Wajib | Bobot | Status Saat Ini | Yang Masih Kurang |
-|----|--------------|------:|-----------------|-------------------|
-| 1 | Data Type & Variable + Operators | 4 | Memenuhi | `int`, `float`, `char`, `const`, `#define`, dan semua jenis operator sudah ada |
-| 2 | Conditional | 5 | **50% (-2,5)** | `if-else` dan *nested if* sudah ada, tetapi **belum ada `switch-case` sama sekali** |
-| 3 | Loop | 5 | **50% (-2,5)** | `for`, `while`, dan *nested loop* sudah ada, tetapi **belum ada `do-while` sama sekali** |
-| 4 | Array & Multidimensional Array | 6 | Memenuhi | Ada array 1D (`owned_rods`, `bait_stock`) dan 2D (`inventory`, `screen_buf`, sprite) |
-| 5 | Function & Procedure | 6 | Memenuhi | Banyak fungsi ber-return dan prosedur `void` berparameter |
-| 6 | Pointers | 6 | **50% (-3)** | *Pass by reference* dan pointer ke struct sudah ada, tetapi **belum ada `malloc`/`calloc` dan `free`** |
-| 7 | String | 5 | Memenuhi | Memakai `strcmp`, `strlen`, `strcspn`, `memset`, serta `fgets` |
-| 8 | Struct | 5 | Memenuhi | `UserState`, `RodDef`, `BaitDef`, `BiomeDef`, `CatchDef`, `CatchLog` |
-| 9 | Linked List (Single / Doubly / Circular) | 12 | **0% (-12)** | **Belum ada sama sekali** (harus ada *insert*, *delete*, *search*, *display*, serta maju–mundur jika Doubly atau berputar jika Circular) |
-| 10 | Recursion | 6 | **0% (-6)** | **Belum ada sama sekali** (harus relevan dan benar-benar dipakai program, bukan contoh tempelan) |
-
-### Rekomendasi Penerapan Paling Natural ke `clish`
-- **Linked List + `malloc`/`free`:** Ubah `CatchLog` (atau buat daftar **Locked/Favorite Fish** / **Catch History** yang sudah dicatat di `note.md`) menjadi **Doubly Linked List** dengan operasi *insert*, *delete*, *search*, *display*, navigasi `prev`/`next`, dan `free` bersih sebelum program keluar.
-- **Recursion:** Gunakan fungsi rekursif untuk menelusuri linked list tersebut (misalnya menghitung total nilai/jumlah tangkapan secara rekursif, pencarian rekursif, atau `free` list secara rekursif) atau *sorting* rekursif (*merge/quick sort*) pada tampilan inventory.
-- **`switch-case`:** Ganti rangkaian `if / else if (modal == ...)` di `render_frame()` (`src/render/render.c`) menjadi `switch (modal)`.
-- **`do-while`:** Ubah loop utama `while (1)` di `main.c` menjadi `do { ... } while (running);`.
+Progress dari audit sebelumnya **jauh lebih bagus** — `switch-case`, `do-while`, `malloc`/`free`, Single Linked List, rekursi, pemisahan modul `log`/`inventory`/`user`, validasi `save.txt`, dan `#include "modul/modul.h"` dengan `-Isrc` tunggal sudah masuk. **Tapi jangan lega dulu:** masih ada **poin materi yang bolong**, **bug baru hasil refactor**, dan **banyak kebiasaan non-standar C** yang bakal bikin senior C developer geleng-geleng.
 
 ---
 
-## 2. Tidak Sesuai Ketentuan (Yang Dilarang / Berisiko Kena Potongan)
+## 1. Miss Ketentuan Tugas (`README.md`) & Cek Klaim `breakdown.md`
 
-Secara umum kode **bersih dari pelanggaran berat**: hanya memakai standard library C (`stdio.h`, `stdlib.h`, `string.h`, `time.h`), tidak memakai C++ maupun `conio.h`, dan `system("cls")` secara eksplisit diperbolehkan di FAQ. Namun ada dua hal yang bersinggungan dengan larangan/aturan umum:
+### A. Poin Materi yang Masih Terancam Dipotong (Potensi Hilang 6–10+ Poin)
 
-- **Variabel global *mutable* (`src/render/render.c`):** `char screen_buf[SCREEN_ROWS][SCREEN_COLS + 1];` dideklarasikan global tanpa `static`. Ketentuan Umum #8 meminta menghindari variabel global berlebihan—ubah menjadi `static` (atau jadikan struct/variabel lokal di `render_frame`) agar aman; tabel katalog `const` tetap aman karena *read-only*.
-- **Potensi gagal kompilasi jika tanpa `Makefile`:** Di FAQ tertulis pengujian standar memakai `gcc`. Karena seluruh header di-include tanpa nama folder (`#include "rod.h"`, bukan `#include "rod/rod.h"`), proyek ini bergantung pada 10 flag `-Isrc/...` di `Makefile`. Jika asisten mengompilasi langsung tanpa membaca `Makefile` (misal `gcc main.c src/*/*.c -o program`), kompilasi akan langsung gagal dan berisiko kena sanksi "gagal dikompilasi".
+| Materi / Ketentuan | Bobot | Status | Roast / Masalah Nyata |
+|---|---:|---|---|
+| **Linked List (`src/log/log.c`)** | **12%** | **50% (-6 poin!)** | `README.md` eksplisit mensyaratkan 4 operasi: **insert, delete, search, dan display**. Di `log.c` cuma ada `insert`, `display` (di `render.c`), dan *implicit tail trim* / `clear`. **Tidak ada `search` sama sekali** (bahkan `breakdown.md` mengakuinya sendiri!), dan tidak ada fungsi `delete` node spesifik berdasarkan kriteria/ID. Di rubrik, kurang dari standar minimal langsung jatuh ke **50%**. |
+| **Komentar Kode (Kualitas Kode)** | **10%** | **Kena potong** | Ketentuan Umum #7 & rubrik Kualitas Kode mewajibkan komentar singkat pada bagian penting. Saat ini seluruh file logika (`main.c`, `command.c`, `render.c`, `calculate.c`, `inventory.c`, `log.c`, `user.c`, `save.c`, `rod.c`, `biome.c`, `sprite.c`) **0 komentar fungsi/logika**. Menulis *"belum ditambahkan sesuai preferensi"* di `breakdown.md` tidak menggugurkan rubrik penilaian. |
+| **Variabel Global Berlebihan** | Ketentuan Umum #8 | **Masih nyangkut** | `char screen_buf[SCREEN_ROWS][SCREEN_COLS + 1];` di `src/render/render.c` **masih dideklarasikan global non-`static`** (external linkage), padahal sudah masuk catatan roast pertama. |
+| **Recursion (`src/log/log.c`)** | **6%** | **Sah, tapi tipis** | `catch_log_free_node()` memang valid dan dipakai nyata. Namun secara rubrik sekaligus *engineering*, rekursif untuk `free` saja terasa "asal memenuhi syarat". Jika kamu menambahkan `catch_log_search()` secara rekursif (atau hitung statistik log secara rekursif), kamu **sekaligus menutup bolong `search` Linked List dan memperkuat bukti Recursion**. |
 
----
-
-## 3. Kurang Tepat Implementasinya (Bug Logika & Validasi Input)
-
-Beberapa bug dan celah validasi berikut bisa membuat program salah hitung atau *crash* saat diuji:
-
-- **Exploit batas AFK (`MAX_ELAPSED_MS`) di `src/calculate/calculate.c`:** Saat `elapsed_ms > 300000`, `elapsed_ms` dibatasi 5 menit, tetapi `*last_time_ms` hanya ditambah `catch_count * delay_ms` (~5 menit), tidak dimajukan mendekati `now_ms`. Jika pemain menunggu 15 menit lalu mengetik `fish` 3 kali berturut-turut, ia tetap mendapat 3×5 menit. Seharusnya ketika `elapsed_ms` terkena *cap*, `*last_time_ms` disetel ke `now_ms - (elapsed_ms % (unsigned int)delay_ms)`.
-- **Integer overflow pada `now_ms()` di `main.c`:** `(unsigned int)time(NULL) * 1000` langsung *overflow* pada 32-bit `unsigned int` (epoch 2026 ~1,79 miliar × 1000 melebihi batas `4,29 × 10^9`). Jika nilai melewati batas *wrap-around*, kondisi `now_ms <= *last_time_ms` akan mengembalikan `0` terus-menerus. Gunakan `unsigned long long` atau hitung selisih detik dengan `time_t` / `difftime`.
-- **Perintah multi-kata & tanda kutip gagal di `src/command/command.c`:** `sscanf(input, "%31s %31s %63s %d", ...)` memotong argumen di setiap spasi dan tidak menghapus tanda kutip `"`. Padahal pesan bantuannya sendiri menyuruh `buy rod "<name>"` dan modal Biome menampilkan nama `"deep sea"`, `"frozen sea"`, `"lava sea"`, `"abyss sea"`. Mengetik `use biome deep sea` atau `buy rod "carbon rod"` langsung ditolak.
-- **Signed integer overflow di `command_buy_bait()` (`src/command/command.c`):** `bait->price * qty` dihitung sebagai `int` sebelum di-cast ke `unsigned int`. Input seperti `buy bait leviathan 5000000` memicu *overflow* dan berpotensi membuat biaya jadi kecil/nol. Cek batas maksimum `qty` atau hitung dengan `unsigned long long`.
-- **Rawan *crash* (*out-of-bounds*) saat memuat `save.txt` (`src/save/save.c`):** `load_user()` tidak memvalidasi rentang `equipped_rod`, `equipped_bait`, `current_biome`, maupun nilai negatif pada `bait_stock`/`inventory`. Jika `save.txt` rusak atau angka di luar rentang, `ROD_SPRITE[user->equipped_rod]` di `render.c` akan mengakses memori ilegal (*segfault*).
-- **Sisa input > 127 karakter di `main.c`:** Jika pengguna memasukkan baris lebih panjang dari `input[128]`, sisa karakter tertinggal di `stdin` dan langsung dieksekusi sebagai perintah pada iterasi berikutnya.
-- **UI tidak konsisten saat stok bait habis (`src/render/render.c`):** Di `calculate.c`, jika stok bait 0, perhitungan otomatis *fallback* ke `BAIT_NONE` (`x1`), tetapi panel EQUIPMENT di `render.c` tetap menampilkan nama bait dan `Size : x2` (bukan `x1` atau kembali ke `none`).
-- **Inventory terpotong di 22 entri (`src/render/render.c`):** Loop dibatasi `inv_shown < 22` tanpa pagination, sehingga ikan ke-23 dst. tidak terlihat sama sekali (sesuai catatan `inventory page` di `note.md`).
-- **Portabilitas `system("cls")` (`main.c`):** Hanya jalan di Windows; di Linux/macOS muncul pesan `cls: not found` setiap frame. Bungkus dengan `#ifdef _WIN32 system("cls"); #else system("clear"); #endif`.
+### B. Klaim di `breakdown.md` yang Perlu Diluruskan
+- `breakdown.md` mengklaim *"hanya ada 1 variabel global mutable (`screen_buf`)"*, tapi karena tanpa `static`, simbol itu terbuka ke seluruh program (external linkage).
+- `breakdown.md` mengklaim validasi input di `command.c` dan `save.c` sudah ketat & anti-crash — faktanya masih ada celah bypass token dan risiko *division by zero* / *signed overflow* (lihat Section 2).
+- `breakdown.md` menulis contoh perintah `gcc` dengan `-o main.exe`. Kalau laporan/pengujian asisten dijalankan di Linux/macOS, format nama output `.exe` terlihat kurang profesional (cukup `-o clish`).
 
 ---
 
-## 4. Kurang Rapih & Sulit Di-Infer
+## 2. Bug Logika, Visual & Undefined Behavior (UB) yang Baru / Belum Beres
 
-- **Hampir tidak ada komentar kode:** Ketentuan Umum #7 dan komponen Kualitas Kode (10%) mewajibkan komentar singkat pada bagian penting. Saat ini `main.c`, `command.c`, `render.c`, `calculate.c`, `save.c`, `user.c`, `rod.c`, `biome.c`, dan `sprite.c` sama sekali tanpa komentar penjelasan fungsi/logika.
-- **Compiler warning `-Wunused-parameter`:** Di `src/render/render.c`, parameter `status_msg` pada `draw_base_layout()` tidak pernah dipakai (pencetakan dilakukan di `render_frame()`), sehingga memicu *warning* saat dikompilasi dengan `-Wall -Wextra`.
-- **Return value `fscanf()` diabaikan (`src/save/save.c`):** Beberapa pemanggilan `fscanf` tidak memeriksa hasil bacaan, sehingga gagal baca tidak terdeteksi dan memicu warning `-Wunused-result` di beberapa konfigurasi GCC.
-- **Banyak *magic numbers* di `src/render/render.c`:** Koordinat dan ukuran panel (`27`, `62`, `15`, `59`, `29`, `14`, `22`, `11`, `86`) ditulis mentah tanpa konstanta `#define` atau komentar layout, sehingga sulit di-infer tanpa membuka `layout.md`.
-- **Helper internal tanpa `static`:** Fungsi internal seperti `buf_*`, `draw_*` (`render.c`), serta `find_id`, `command_sell`, `command_buy_*`, `command_equip` (`command.c`) tidak diberi `static`, padahal tidak dideklarasikan di `.h`.
-- **Duplikasi konstanta string:** `rarity_names[RARITY_COUNT]` didefinisikan ulang di dua fungsi berbeda di `render.c` (sebaiknya satu `extern const char *RARITY_NAME[RARITY_COUNT]` di `catch.c`/`catch.h`, konsisten dengan `SIZE_NAME` di `bait.c`).
-- **Inkonsistensi tipe `int` vs `unsigned int`:** `user->coins` memakai `unsigned int`, sedangkan `RodDef.price`, `BaitDef.price`, dan `total_catches` memakai `int`, menghasilkan banyak *casting* manual di `command.c` dan `calculate.c`.
-- **File draft & *line endings* tidak seragam:** `context.md` sudah tidak sinkron dengan struktur kode saat ini (masih menyebut `data/` dan `game.c`), dan ada campuran CRLF (`bait`, `biome`, `catch`, `rod`) dengan LF (`main.c`, `render`, `command`, dll.). Bersihkan file draft sebelum di-zip.
+### Bug Kritis & Visual Nyata
+1. **Border bawah Modal Inventory ketimpa teks (`src/render/render.c` — `draw_modal_inventory`)**
+   - `h = 15`, sehingga `buf_draw_box(x, y, 64, 15)` menggambar border bawah (`+---+`) di baris `y + 14`.
+   - Lalu dua baris terakhir fungsi melakukan:
+     ```c
+     buf_draw_hline(x + 1, y + 13, w - 2, '-');
+     buf_put_text(x + 2, y + 14, "prev | next | sell <fish> [size] | close", w - 4);
+     ```
+   - Baris footer **menimpa garis border bawah kotak**! Seharusnya `h = 16` (sama seperti `draw_modal_store_biome`).
+2. **Fitur `inventory` / `inv` "gaib" dari UI (`src/render/render.c`)**
+   - `draw_panel_command()` dan `draw_modal_help()` **sama sekali tidak mencantumkan perintah `inventory` / `inv`**. Asisten yang mencoba program lewat `help` tidak akan pernah tahu ada fitur pagination inventory!
+3. **Cooldown pecahan (`1.3s`, `2.2s`, `3.2s`, dst.) rusak oleh resolusi `time(NULL)` + sisa waktu dibuang (`main.c` & `src/calculate/calculate.c`)**
+   - `now_ms()` mengembalikan kelipatan `1000 ms` (`time(NULL)` hanya beresolusi 1 detik).
+   - Di `calculate_count_catches()`, baris `*last_time_ms = now_ms;` **membuang sisa waktu (`elapsed_ms % delay_ms`)**.
+   - Dampaknya brutal: dengan **Abyssal Rod** (`delay_ms = 1300`), di detik ke-1 (`1000ms`) gagal, baru sukses di detik ke-2 (`2000ms`), lalu sisa `700ms` hangus—**efektifnya cooldown jadi 2.0 detik, bukan 1.3 detik!** Dengan **Bamboo Rod** (`8.0s`), kalau tunggu 15 detik lalu `fish`, 7 detik sisanya lenyap.
+   - Seharusnya: hanya reset `*last_time_ms = now_ms` saat `elapsed_ms >= MAX_ELAPSED_MS` (kena cap AFK); selain itu majukan `*last_time_ms += (unsigned int)catch_count * (unsigned int)delay_ms;`.
+4. **Division by Zero (Crash `SIGFPE`) di `user_buy_bait()` (`src/user/user.c`)**
+   - `unsigned int max_can_buy = user->coins / (unsigned int)bait->price;`
+   - Jika suatu saat dipanggil dengan `bait_id == BAIT_NONE` atau `bait_id` di luar rentang (yang oleh `bait_get()` di-fallback ke `BAIT_NONE` dengan `price == 0`), program langsung **crash pembagian dengan nol**. Fungsi publik tidak boleh hanya berharap pemanggilnya (`command.c`) sudah menyaring.
+5. **Signed Integer Overflow (Undefined Behavior) di `src/inventory/inventory.c`**
+   - Di `inv_sell_all`, `inv_sell_fish`, dan `inv_sell_fish_size`:
+     ```c
+     int each = (int)(CATCH_CATALOG[c].base_value * SIZE_PRICE_MULT[s]);
+     total_earned += (unsigned int)(qty * each);
+     ```
+   - `qty * each` dikalikan sebagai **signed `int`** sebelum di-cast! Untuk Leviathan Titan (`each = 54800`), jika `qty >= 39188`, `qty * each` melewati `INT_MAX` → **UB**. Juga belum ada proteksi *saturation* pada `user->coins += total_earned;` terhadap `UINT_MAX`.
+6. **Parser CLI `sscanf` masih gampang dibypass dengan input sampah (`src/command/command.c`)**
+   - `sscanf(input, "%31s %31s %63s %d", cmd, type, name, &qty)` diam-diam mengabaikan token trailing yang gagal cocok `%d`:
+     - `buy rod bamboo sampah123` → `"sampah123"` gagal parse ke `%d`, jadi `parsed == 3` → **berhasil beli rod!**
+     - `use biome deep apasaja` → `parsed == 3`, `name = "deep"` → **berhasil pindah ke `deep sea`!**
+     - `sell carp small ngawur` → `parsed == 3` → **berhasil jual!**
+     - `buy bait worm 10abc` → `qty` terbaca `10`, `"abc"` diabaikan → **berhasil beli 10 worm!**
+   - Ini kebalikan dari validasi ketat yang diklaim di `breakdown.md`.
+7. **Inkonsistensi antar-field di `load_user()` (`src/save/save.c`)**
+   - `equipped_rod` dicek rentangnya, tapi **tidak dicek apakah `owned_rods[equipped_rod] == 1`**.
+   - `current_biome` dicek rentangnya, tapi **tidak dicek apakah `is_biome_unlocked(current_biome, total_catches)`**.
+   - `rod owned` berisi `0, 0, 0, 0, 0, 0, 0` lolos validasi (semua 0/1) sehingga pemain kehilangan `ROD_BAMBOO`.
+   - `bait_stock[BAIT_NONE]` bisa diset > 0 di `save.txt` dan lolos.
+   - `sscanf(buf, "%u", &val)` tidak mendeteksi overflow jika angka di `save.txt` melebihi `UINT_MAX` (di C, numeric overflow di `*scanf` adalah **UB** — standar industri memakai `strtoul` + `errno == ERANGE`).
+8. **UI Equipment bohong saat stok bait habis (`src/render/render.c`)**
+   - Jika `equipped_bait != BAIT_NONE` namun `bait_stock == 0`, `calculate.c` diam-diam jatuh ke `BAIT_NONE` (`x1`), tetapi panel EQUIPMENT tetap menampilkan `Size : x2` (atau `x30`). Selain itu, untuk `BAIT_NONE`, tulisan `Stock: 0` membingungkan (seharusnya `-` atau disembunyikan).
+9. **Keluar (`q`/`quit`/`exit`) langsung buang progres tanpa auto-save atau peringatan (`main.c` / `command.c`)**
+   - Pemain main lama lalu ketik `quit` tanpa `save` → seluruh tangkapan hilang diam-diam.
 
 ---
 
-## 5. Kurang Modular
+## 3. Roast Best Practice Standar Industri Bahasa C
 
-- **Ketergantungan terbalik (`calculate` bergantung ke `render`):** `src/calculate/calculate.h` meng-`#include "render.h"` hanya untuk memakai struct `CatchLog`. Modul logika/perhitungan seharusnya tidak bergantung pada modul UI/rendering—pindahkan `CatchLog` (dan nanti struktur Linked List-nya) ke modul domain sendiri seperti `src/log/` atau `src/history/`.
-- **Logika bisnis bercampur dengan parsing CLI di `src/command/command.c`:** `command.c` langsung menghitung harga jual, memodifikasi `user->inventory`, mengurangi `user->coins`, dan mengisi `owned_rods`/`bait_stock`. Lebih modular jika mutasi state pemain berada di `src/user/user.c` (misal `user_sell_fish()`, `user_buy_rod()`, `user_buy_bait()`, `user_equip_*()`), sementara `command.c` hanya mem-parsing teks input dan memformat `status_msg`.
-- **Fungsi terlalu besar:** `draw_base_layout()` (~110 baris di `render.c`) menggambar 5 panel sekaligus (Equipment, Inventory, Biome, Logs, Command bar) dan sebaiknya dipecah menjadi satu fungsi `static` per panel.
-- **Dead code:** `get_highest_unlocked_biome()` di `src/biome/biome.c` didefinisikan tetapi tidak pernah dipanggil di seluruh codebase.
-- **Include path terlalu bergantung pada flag `-I`:** Jika header di-include dengan path relatif terhadap `src/` (misal `#include "rod/rod.h"`), cukup satu flag `-Isrc` alih-alih 10 flag `-Isrc/...`.
+Kalau kode ini masuk *code review* di proyek C produksi (embedded, systems, atau game engine C), ini daftar masalah yang langsung bikin PR ditolak:
+
+### 1. Nol `static` Linkage — Polusi Global Symbol Namespace
+- **Hampir tidak ada keyword `static` di seluruh repo.**
+- Semua fungsi helper privat yang tidak ada di `.h` — `buf_clear`, `buf_put_char`, `buf_put_text`, `buf_draw_hline`, `buf_clear_rect`, `buf_draw_box`, `draw_panel_*`, `draw_modal_*`, `draw_base_layout` (`render.c`), `find_id`, `command_sell`, `command_buy_*`, `command_equip` (`command.c`), `now_ms` (`main.c`), plus variabel `screen_buf` (`render.c`) — semuanya punya **external linkage**.
+- **Aturan industri C:** setiap fungsi/variabel yang hanya dipakai dalam satu translation unit (`.c`) **wajib `static`**. Ini mencegah *symbol collision* saat linking dan mengizinkan compiler mengoptimalkan (*inline*) dengan aman.
+
+### 2. Modulo Bias Parah pada `rand() % 10000` di Windows MinGW (+33% Buff Ilegal!)
+- Di Windows MinGW (`gcc` default Windows), **`RAND_MAX` hanya `32767`** (15-bit), bukan `2147483647`.
+- `rand() % 10000` memetakan rentang `0..32767`:
+  - Angka `0..2767` muncul **4 kali** dalam 32768 hasil.
+  - Angka `2768..9999` hanya muncul **3 kali**.
+- Karena `roll_rarity()` dan `roll_size()` mengecek tier tertinggi dulu (`MYTHIC`, `LEGENDARY`, `EPIC`, `RARE` dan `TITAN`, `GIANT`, `HUGE`) di rentang bawah `roll < cumulative` (mulai dari `0`), **peluang dapat ikan Mythic/Legendary/Titan di Windows diam-diam naik +33,3% dari tabel desain!**
+- **Standar industri:** gunakan *rejection sampling* (buang nilai `r >= RAND_MAX - (RAND_MAX % scale)` atau gabungkan 2 call `rand()` jadi 30-bit bila `RAND_MAX == 32767`).
+
+### 3. Alokasi Heap Sia-Sia (*Alloc-Then-Immediate-Free*) di `src/log/log.c`
+- Di `catch_log_insert()`, setiap kali ikan baru lebih lemah dari 10 ikan di `CatchLog`, fungsi **tetap memanggil `malloc()`**, berjalan sampai akhir list, menyisipkan node di posisi ke-11, lalu berjalan lagi dari `head` sampai ke-10 hanya untuk memanggil `free()` pada node yang baru dibuat!
+- Saat AFK 5 menit dengan Abyssal Rod (~230 tangkapan), terjadi ratusan `malloc`/`free` percuma + traversal $O(N)$ ganda.
+- **Standar industri:** sebelum `malloc()`, cek dulu apakah `log->count == MAX_CATCH_LOGS` dan item baru lebih rendah/sama dengan tail — jika iya, langsung `return` tanpa menyentuh heap! (Atau simpan pointer `tail` jika pakai Doubly Linked List).
+
+### 4. Rekursi untuk `free()` Berisiko *Stack Overflow*
+- `catch_log_free_node()` memakai post-order recursion. Di sini kebetulan aman hanya karena `MAX_CATCH_LOGS = 10`, tapi tidak ada komentar/jaminan batas di fungsi tersebut. Di standar industri C, pembebasan linked list selalu iteratif ($O(1)$ stack), sedangkan rekursi dipakai pada operasi terukur (misal pencarian / agregasi) dengan dokumentasi batas kedalaman.
+
+### 5. `const`-Correctness Setengah Hati
+- `extern const char *SIZE_NAME[SIZE_COUNT];`, `RARITY_NAME`, `ROD_SPRITE`, `BAIT_SPRITE`, `BIOME_SPRITE` membuat *isi string* read-only, tetapi **array pointer-nya sendiri mutable** (bisa ditimpa `SIZE_NAME[0] = "hacked"`).
+- **Standar industri:** gunakan `const char * const SIZE_NAME[SIZE_COUNT]` agar tabel pointer ikut masuk segmen `.rodata`.
+
+### 6. Tidak Ada Defensive Guards di Batas Modul (API Boundary)
+- Fungsi publik di `.h` tidak memvalidasi argumen:
+  - `user_buy_rod`, `user_buy_bait`, `user_equip_*` tidak cek bounds ID maupun pointer `NULL` (`user`, `qty_io`, `cost_out`, `capped_out`).
+  - `inv_sell_fish`, `inv_sell_fish_size` tidak cek bounds `catch_id` / `size_id` maupun `sold_out == NULL`.
+  - `*_find_by_name(const char *name)` langsung `strcmp(..., name)` tanpa cek `if (!name) return -1;`.
+- **Aturan industri:** setiap fungsi non-`static` (public API) harus memvalidasi precondition inputnya sendiri.
+
+### 7. Magic Return Codes & Inkonsistensi Tipe Data
+- `user_buy_rod` dan `user_buy_bait` mengembalikan `-1`, `0`, `1` tanpa `enum` (misal `USER_BUY_OK`, `USER_BUY_OWNED`, `USER_BUY_NO_COINS`). Di `command.c`, pembaca harus bolak-balik buka `user.c` buat tahu arti `res == 0` vs `res < 0`.
+- `coins` memakai `unsigned int`, tapi `RodDef.price`, `BaitDef.price`, `unlock_catches`, `total_catches`, `bait_stock`, `inventory` memakai `int` — memaksa banyak *explicit cast* rawan bug di seluruh codebase.
+- `owned_rods` dan flag `bad`/`capped`/`running` memakai `int` alih-alih `bool` (`<stdbool.h>`).
+
+### 8. File I/O Tidak Atomic & Error Write Diabaikan (`src/save/save.c`)
+- `fopen(SAVE_PATH, "w")` langsung menghapus isi `save.txt` sebelum satu byte pun berhasil ditulis.
+- Tidak pernah mengecek `ferror(fp)` atau return value `fclose(fp)` (di POSIX/Windows, error flush buffer bisa baru ketahuan saat `fclose`).
+- **Standar industri:** tulis ke file sementara (`save.txt.tmp`), cek `ferror` & `fclose == 0`, baru ganti `save.txt` dengan `rename()`.
+
+### 9. Waktu Sistem (`time(NULL)`) Tidak Monotonik (`main.c`)
+- Jika jam sistem mundur 1 detik (sinkronisasi NTP/DST), `(time(NULL) - start_time)` menjadi `-1`, lalu cast ke `unsigned int` menghasilkan `4294967295 * 1000` (wrap-around masif). Minimal guard `time_t diff = time(NULL) - start_time; if (diff < 0) diff = 0;`.
+
+### 10. `Makefile` Belum Standar Industri
+- Tidak menentukan standar bahasa C (`-std=c11` atau `-std=c99`).
+- Flag warning masih minimal (`-Wall -Wextra`). Tambah `-Wpedantic -Wshadow -Wstrict-prototypes -Wconversion` bakal langsung membongkar banyak masalah implisit.
+- Tidak ada `.PHONY: all run clean` (kalau suatu saat ada file bernama `clean` atau `run`, target rusak).
+- Mengompilasi ulang seluruh `.c` dari nol setiap kali build (belum pakai object files `.o`).
+- Output binary di-hardcode `OUT = main.exe` padahal `main.c` mendukung non-Windows.
 
 ---
 
-## 6. Ketentuan Tugas Lainnya (Administrasi & Laporan)
+## 4. Struktur, Modularitas & Kebersihan Repo
 
-- **Deadline ketat:** Rabu, **23 Desember 2026 pukul 23.59 WIB** (keterlambatan langsung bernilai **0**).
-- **Format & penamaan file pengumpulan di Google Classroom:**
-  - Source code (multi-file digabung ke `.zip`): `NIM_NamaLengkap_Responsi2.zip` (sertakan `Makefile` dan pastikan tidak ada file `.exe` / `save.txt` sisa testing yang mengganggu).
-  - Laporan (menggunakan template `.docx` dari Classroom, diekspor ke PDF): `NIM_NamaLengkap_Responsi2.pdf`.
-- **9 bagian wajib laporan (15% nilai):**
-  1. Cover (judul program, nama, NIM)
-  2. Pendahuluan (latar belakang dan tujuan program)
-  3. Deskripsi Program (gambaran umum dan daftar fitur)
-  4. Alur Program (flowchart atau diagram alur menu utama)
-  5. Struktur Data (penjelasan struct dan linked list yang digunakan)
-  6. **Tabel Pemetaan Materi** (materi, nama fungsi, tangkapan layar kode, penjelasan singkat—wajib lengkap agar tidak ada materi yang terlewat dinilai)
-  7. Penjelasan Kode (fungsi-fungsi penting saja, bukan menyalin seluruh kode)
-  8. Hasil Running Program (*screenshot* setiap fitur beserta keterangannya)
-  9. Kesimpulan (ringkasan dan kendala yang dihadapi)
-- **Sinkronisasi kode & laporan:** Pastikan seluruh kode (termasuk Linked List, Recursion, `switch-case`, `do-while`, `malloc`/`free`, dan komentar) sudah final **sebelum** mengambil *screenshot* untuk laporan, karena kode yang dikumpulkan harus versi yang sama persis dengan laporan.
+- **Unused `#include` di `main.c`:** `#include "calculate/calculate.h"` tidak pernah dipakai di `main.c` (semua pemanggilan `calculate_*` ada di `command.c`).
+- **Duplikasi triple nested loop di `src/render/render.c`:** pola iterasi sorting inventory (`rarity -> size -> biome`) di-copy-paste persis antara `draw_panel_inventory()` dan `draw_modal_inventory()`. Ekstrak ke satu helper/iterator (misal `inv_collect_sorted()`).
+- **Hardcoded *magic numbers* di `src/render/render.c`:** koordinat layout (`27`, `62`, `15`, `59`, `29`, `14`, `22`, `11`, `86`) tersebar mentah tanpa `#define` konstanta layout.
+- **Hardcoded nama rod terpisah dari katalog:** `short_names[ROD_COUNT]` di `draw_modal_store_rod()` menduplikasi data `ROD_CATALOG`, sementara `command.c` menempelkan `" rod"` / `" sea"` secara manual.
+- **Line endings tidak konsisten:** campuran CRLF (`src/bait`, `src/biome`, `src/catch`, `src/rod`, `note.md`, `sprites.md`) dan LF (`main.c`, `src/log`, `src/inventory`, `src/user`, `src/save`, `src/render`, `src/command`). Samakan semua ke LF (atau CRLF konsisten).
+- **Kebersihan `.zip` pengumpulan:** sebelum di-zip jadi `NIM_NamaLengkap_Responsi2.zip`, pastikan file kerja internal (`roast.md`, `note.md`, `sprites.md`, `main.exe`, `save.txt`) **tidak ikut terselip** ke arsip final.
+
+---
+
+## 5. Prioritas Action Plan (Sisa ~2 Hari Sebelum Deadline)
+
+Kerjakan berurutan dari atas ke bawah agar **nilai aman 95–100%** sebelum kamu mulai menulis laporan & ambil *screenshot*:
+
+1. **[WAJIB — +6 Poin Materi]** Tambahkan operasi **`search`** (dan sekalian **`delete` node spesifik** atau fitur *lock/remove log* agar 4 operasi CRUD Linked List mutlak lengkap) di `src/log/log.c` & `src/log/log.h`. Jadikan fungsi `search`-nya **rekursif** supaya bukti Recursion makin kuat.
+2. **[WAJIB — Kualitas Kode 10%]** Tambahkan **komentar singkat yang jelas** di atas setiap fungsi penting & bagian logika inti di semua file `.c`/`.h`.
+3. **[WAJIB — Bug Visual & UX]**
+   - Perbaiki `h = 16` di `draw_modal_inventory()` agar footer tidak menimpa border bawah.
+   - Tambahkan perintah `inventory` / `inv` ke `draw_modal_help()` dan `draw_panel_command()`.
+   - Tampilkan status bait yang jujur di `draw_panel_equipment()` saat stok habis.
+4. **[WAJIB — Bug Logika & Anti-Crash]**
+   - Perbaiki `*last_time_ms` di `calculate_count_catches()` agar tidak membuang remainder waktu (kecuali saat kena `MAX_ELAPSED_MS`).
+   - Perbaiki parser `command.c` agar menolak trailing garbage & menerima argumen valid secara bersih (misal cek sisa karakter / `strtol`).
+   - Tambah guard `bait_id <= BAIT_NONE || bait->price <= 0` di `user_buy_bait()` (cegah division by zero) + cek bounds di `user.c` & `inventory.c` + cast `unsigned int` sebelum `qty * each`.
+   - Validasi relasi antar-field di `load_user()` (`owned_rods[equipped_rod]`, `is_biome_unlocked`, `owned_rods[ROD_BAMBOO] = 1`).
+5. **[STANDAR INDUSTRI — Cepat & Rapi]**
+   - Jadikan `screen_buf` dan seluruh helper internal `static`.
+   - Hapus `#include "calculate/calculate.h"` di `main.c`.
+   - Perbaiki *early exit* di `catch_log_insert()` agar tidak `malloc` lalu `free` sia-sia.
+   - Tambahkan `.PHONY` dan `-std=c11 -Wpedantic` di `Makefile`, pastikan kompilasi tetap **0 error 0 warning**.
+6. **[FINALISASI LAPORAN]** Update `breakdown.md` sebagai bahan **Tabel Pemetaan Materi** di laporan PDF, ambil screenshot dari versi kode final, bersihkan file sementara, lalu bungkus `NIM_NamaLengkap_Responsi2.zip` + `NIM_NamaLengkap_Responsi2.pdf`.
