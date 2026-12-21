@@ -9,8 +9,8 @@
 #include "render.h"
 #include "command.h"
 
-unsigned int now_ms(void) {
-    return (unsigned int)time(NULL) * 1000;
+unsigned int now_ms(time_t start_time) {
+    return (unsigned int)(time(NULL) - start_time) * 1000;
 }
 
 int main(void) {
@@ -22,9 +22,10 @@ int main(void) {
     CatchLog log;
     catch_log_init(&log);
 
+    time_t start_time = time(NULL);
     ModalType modal = MODAL_NONE;
     int biome_page = (int)user.current_biome;
-    unsigned int last_time_ms = now_ms();
+    unsigned int last_time_ms = now_ms(start_time);
     char input[128];
     char status_msg[96];
     status_msg[0] = '\0';
@@ -39,7 +40,7 @@ int main(void) {
         }
         input[strcspn(input, "\r\n")] = '\0';
 
-        unsigned int current_ms = now_ms();
+        unsigned int current_ms = now_ms(start_time);
         running = command_handle(&user, &modal, &biome_page, &last_time_ms, current_ms, &log, input, status_msg, (int)sizeof(status_msg));
     } while (running);
 
