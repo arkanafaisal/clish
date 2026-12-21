@@ -170,7 +170,7 @@ int command_handle(UserState *user, ModalType *modal, const char *input) {
     char cmd[32] = {0};
     char type[32] = {0};
     char name[64] = {0};
-    int qty = 1;
+    int qty = 0;
 
     int parsed = sscanf(input, "%31s %31s \"%63[^\"]\" %d", cmd, type, name, &qty);
     if (parsed < 3) {
@@ -183,30 +183,32 @@ int command_handle(UserState *user, ModalType *modal, const char *input) {
 
     trim_quotes(name);
 
-    if (strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0) {
+    if ((strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0) && parsed == 1) {
         return 0;
     }
 
-    if (strcmp(cmd, "help") == 0) {
-        *modal = (*modal == MODAL_HELP) ? MODAL_NONE : MODAL_HELP;
+    if (strcmp(cmd, "help") == 0 && parsed == 1) {
+        *modal = MODAL_HELP;
         return 1;
     }
 
-    if (strcmp(cmd, "store") == 0) {
-        if (parsed >= 2 && strcmp(type, "bait") == 0) {
-            *modal = (*modal == MODAL_STORE_BAIT) ? MODAL_NONE : MODAL_STORE_BAIT;
-        } else {
-            *modal = (*modal == MODAL_STORE_ROD) ? MODAL_NONE : MODAL_STORE_ROD;
+    if (strcmp(cmd, "store") == 0 && parsed == 2) {
+        if (strcmp(type, "rod") == 0) {
+            *modal = MODAL_STORE_ROD;
+            return 1;
         }
-        return 1;
+        if (strcmp(type, "bait") == 0) {
+            *modal = MODAL_STORE_BAIT;
+            return 1;
+        }
     }
 
-    if (strcmp(cmd, "close") == 0) {
+    if (strcmp(cmd, "close") == 0 && parsed == 1) {
         *modal = MODAL_NONE;
         return 1;
     }
 
-    if (strcmp(cmd, "save") == 0) {
+    if (strcmp(cmd, "save") == 0 && parsed == 1) {
         if (save_user(user)) {
             printf("Game saved.\n");
         } else {
@@ -215,21 +217,21 @@ int command_handle(UserState *user, ModalType *modal, const char *input) {
         return 1;
     }
 
-    if (strcmp(cmd, "sell") == 0 && parsed >= 2) {
+    if (strcmp(cmd, "sell") == 0 && parsed == 2) {
         trim_quotes(type);
         return command_sell(user, type);
     }
 
-    if (strcmp(cmd, "buy") == 0 && parsed >= 3) {
-        if (strcmp(type, "rod") == 0) {
+    if (strcmp(cmd, "buy") == 0) {
+        if (strcmp(type, "rod") == 0 && parsed == 3) {
             return command_buy_rod(user, name);
         }
-        if (strcmp(type, "bait") == 0) {
+        if (strcmp(type, "bait") == 0 && parsed == 4 && qty > 0) {
             return command_buy_bait(user, name, qty);
         }
     }
 
-    if (strcmp(cmd, "equip") == 0 && parsed >= 3) {
+    if (strcmp(cmd, "equip") == 0 && parsed == 3) {
         return command_equip(user, type, name);
     }
 
