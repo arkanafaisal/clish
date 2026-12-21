@@ -9,8 +9,6 @@
 #include "render.h"
 #include "command.h"
 
-#define AUTO_SAVE_MS 180000
-
 unsigned int now_ms(void) {
     return (unsigned int)time(NULL) * 1000;
 }
@@ -26,7 +24,6 @@ int main(void) {
 
     ModalType modal = MODAL_NONE;
     unsigned int last_time_ms = now_ms();
-    unsigned int last_save_ms = last_time_ms;
     char input[128];
     char status_msg[96];
     status_msg[0] = '\0';
@@ -44,14 +41,7 @@ int main(void) {
         calculate_catches(&user, &last_time_ms, current_ms, &log);
 
         int running = command_handle(&user, &modal, input, status_msg, (int)sizeof(status_msg));
-
-        if (current_ms - last_save_ms >= AUTO_SAVE_MS) {
-            save_user(&user);
-            last_save_ms = current_ms;
-        }
-
         if (!running) {
-            save_user(&user);
             break;
         }
     }
