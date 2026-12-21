@@ -18,6 +18,10 @@ typedef struct {
 } UserState;
 
 void user_init(UserState *user);
+int user_buy_rod(UserState *user, int rod_id);
+int user_buy_bait(UserState *user, int bait_id, int *qty_io, unsigned int *cost_out, int *capped_out);
+int user_equip_rod(UserState *user, int rod_id);
+int user_equip_bait(UserState *user, int bait_id);
+int user_equip_biome(UserState *user, int biome_id);
 
 #endif
-

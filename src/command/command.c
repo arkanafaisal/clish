@@ -22,22 +22,11 @@ int find_id(const char *type, const char *arg) {
 }
 
 int command_sell(UserState *user, const char *target, const char *size_name, char *status_msg, int status_size) {
-    unsigned int total_earned = 0;
     int total_sold = 0;
+    unsigned int total_earned = 0;
 
     if (strcmp(target, "all") == 0 && !size_name) {
-        for (int c = 0; c < CATCH_COUNT; c++) {
-            for (int s = 0; s < SIZE_COUNT; s++) {
-                int qty = user->inventory[c][s];
-                if (qty > 0) {
-                    int each = (int)(CATCH_CATALOG[c].base_value * SIZE_PRICE_MULT[s]);
-                    total_earned += (unsigned int)(qty * each);
-                    total_sold += qty;
-                    user->inventory[c][s] = 0;
-                }
-            }
-        }
-        user->coins += total_earned;
+        total_earned = inv_sell_all(user, &total_sold);
         snprintf(status_msg, (size_t)status_size, "Sold %d fish for %u coins.", total_sold, total_earned);
         return 1;
     }
@@ -54,37 +43,21 @@ int command_sell(UserState *user, const char *target, const char *size_name, cha
             snprintf(status_msg, (size_t)status_size, "Size not found: %s", size_name);
             return 1;
         }
-
-        int qty = user->inventory[catch_id][size_id];
-        if (qty == 0) {
+        total_earned = inv_sell_fish_size(user, catch_id, size_id, &total_sold);
+        if (total_sold == 0) {
             snprintf(status_msg, (size_t)status_size, "You don't have any %s %s.", SIZE_NAME[size_id], CATCH_CATALOG[catch_id].name);
             return 1;
         }
-
-        int each = (int)(CATCH_CATALOG[catch_id].base_value * SIZE_PRICE_MULT[size_id]);
-        total_earned = (unsigned int)(qty * each);
-        user->inventory[catch_id][size_id] = 0;
-        user->coins += total_earned;
-        snprintf(status_msg, (size_t)status_size, "Sold %dx %s %s for %u coins.", qty, SIZE_NAME[size_id], CATCH_CATALOG[catch_id].name, total_earned);
+        snprintf(status_msg, (size_t)status_size, "Sold %dx %s %s for %u coins.", total_sold, SIZE_NAME[size_id], CATCH_CATALOG[catch_id].name, total_earned);
         return 1;
     }
 
-    for (int s = 0; s < SIZE_COUNT; s++) {
-        int qty = user->inventory[catch_id][s];
-        if (qty > 0) {
-            int each = (int)(CATCH_CATALOG[catch_id].base_value * SIZE_PRICE_MULT[s]);
-            total_earned += (unsigned int)(qty * each);
-            total_sold += qty;
-            user->inventory[catch_id][s] = 0;
-        }
-    }
-
+    total_earned = inv_sell_fish(user, catch_id, &total_sold);
     if (total_sold == 0) {
         snprintf(status_msg, (size_t)status_size, "You don't have any %s.", CATCH_CATALOG[catch_id].name);
         return 1;
     }
 
-    user->coins += total_earned;
     snprintf(status_msg, (size_t)status_size, "Sold %dx %s for %u coins.", total_sold, CATCH_CATALOG[catch_id].name, total_earned);
     return 1;
 }
@@ -99,19 +72,14 @@ int command_buy_rod(UserState *user, const char *name, char *status_msg, int sta
     }
 
     const RodDef *rod = rod_get((RodId)rod_id);
-    if (user->owned_rods[rod_id]) {
+    int res = user_buy_rod(user, rod_id);
+    if (res == 0) {
         snprintf(status_msg, (size_t)status_size, "You already own %s.", rod->name);
-        return 1;
-    }
-
-    if (user->coins < (unsigned int)rod->price) {
+    } else if (res < 0) {
         snprintf(status_msg, (size_t)status_size, "Not enough coins for %s (need %d).", rod->name, rod->price);
-        return 1;
+    } else {
+        snprintf(status_msg, (size_t)status_size, "Bought %s.", rod->name);
     }
-
-    user->coins -= (unsigned int)rod->price;
-    user->owned_rods[rod_id] = 1;
-    snprintf(status_msg, (size_t)status_size, "Bought %s.", rod->name);
     return 1;
 }
 
@@ -122,30 +90,16 @@ int command_buy_bait(UserState *user, const char *name, int qty, char *status_ms
         return 1;
     }
 
-    int remaining = MAX_BAIT_STOCK - user->bait_stock[bait_id];
-    if (remaining <= 0) {
-        snprintf(status_msg, (size_t)status_size, "%s is at max capacity (%d).", BAIT_CATALOG[bait_id].name, MAX_BAIT_STOCK);
-        return 1;
-    }
-
-    int capped = 0;
-    if (qty > remaining) {
-        qty = remaining;
-        capped = 1;
-    }
-
     const BaitDef *bait = bait_get((BaitId)bait_id);
-    unsigned int max_can_buy = user->coins / (unsigned int)bait->price;
-    if ((unsigned int)qty > max_can_buy) {
+    unsigned int cost = 0;
+    int capped = 0;
+    int res = user_buy_bait(user, bait_id, &qty, &cost, &capped);
+
+    if (res == 0) {
+        snprintf(status_msg, (size_t)status_size, "%s is at max capacity (%d).", bait->name, MAX_BAIT_STOCK);
+    } else if (res < 0) {
         snprintf(status_msg, (size_t)status_size, "Not enough coins for %dx %s.", qty, bait->name);
-        return 1;
-    }
-
-    unsigned int cost = (unsigned int)bait->price * (unsigned int)qty;
-    user->coins -= cost;
-    user->bait_stock[bait_id] += qty;
-
-    if (capped) {
+    } else if (capped) {
         snprintf(status_msg, (size_t)status_size, "Bought %dx %s for %u coins (max capacity %d, stock: %d).", qty, bait->name, cost, MAX_BAIT_STOCK, user->bait_stock[bait_id]);
     } else {
         snprintf(status_msg, (size_t)status_size, "Bought %dx %s for %u coins (stock: %d).", qty, bait->name, cost, user->bait_stock[bait_id]);
@@ -177,34 +131,31 @@ int command_equip(UserState *user, const char *type, const char *name, char *sta
 
     if (strcmp(type, "rod") == 0) {
         const RodDef *rod = rod_get((RodId)id);
-        if (!user->owned_rods[id]) {
+        if (user_equip_rod(user, id)) {
+            snprintf(status_msg, (size_t)status_size, "Equipped %s.", rod->name);
+        } else {
             snprintf(status_msg, (size_t)status_size, "You don't own %s.", rod->name);
-            return 1;
         }
-        user->equipped_rod = (RodId)id;
-        snprintf(status_msg, (size_t)status_size, "Equipped %s.", rod->name);
         return 1;
     }
 
     if (strcmp(type, "bait") == 0) {
         const BaitDef *bait = bait_get((BaitId)id);
-        if (id != BAIT_NONE && user->bait_stock[id] <= 0) {
+        if (user_equip_bait(user, id)) {
+            snprintf(status_msg, (size_t)status_size, "Equipped %s.", bait->name);
+        } else {
             snprintf(status_msg, (size_t)status_size, "No stock for %s.", bait->name);
-            return 1;
         }
-        user->equipped_bait = (BaitId)id;
-        snprintf(status_msg, (size_t)status_size, "Equipped %s.", bait->name);
         return 1;
     }
 
     if (strcmp(type, "biome") == 0) {
         const BiomeDef *biome = biome_get((BiomeId)id);
-        if (!is_biome_unlocked((BiomeId)id, user->total_catches)) {
+        if (user_equip_biome(user, id)) {
+            snprintf(status_msg, (size_t)status_size, "Moved to %s.", biome->name);
+        } else {
             snprintf(status_msg, (size_t)status_size, "%s is locked (need %d catches).", biome->name, biome->unlock_catches);
-            return 1;
         }
-        user->current_biome = (BiomeId)id;
-        snprintf(status_msg, (size_t)status_size, "Moved to %s.", biome->name);
         return 1;
     }
 
