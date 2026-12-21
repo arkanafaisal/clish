@@ -1,5 +1,6 @@
 #include "bait.h"
 #include <stdlib.h>
+#include <string.h>
 
 const BaitDef BAIT_CATALOG[BAIT_COUNT] = {
     { BAIT_NONE,      "No Bait",   1,  0   },
@@ -39,6 +40,15 @@ const BaitDef *bait_get(BaitId id) {
         return &BAIT_CATALOG[BAIT_NONE];
     }
     return &BAIT_CATALOG[id];
+}
+
+int bait_find_by_name(const char *name) {
+    for (int i = 0; i < BAIT_COUNT; i++) {
+        if (strcmp(BAIT_CATALOG[i].name, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 void compute_size_weights(int size_luck_mult, int out_weights[SIZE_COUNT]) {

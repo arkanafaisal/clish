@@ -12,29 +12,16 @@ void trim_quotes(char *s) {
 
 int find_id(const char *type, const char *arg) {
     if (strcmp(type, "rod") == 0) {
-        for (int i = 0; i < ROD_COUNT; i++) {
-            if (strcmp(ROD_CATALOG[i].name, arg) == 0) {
-                return i;
-            }
-        }
-    } else if (strcmp(type, "bait") == 0) {
-        for (int i = 0; i < BAIT_COUNT; i++) {
-            if (strcmp(BAIT_CATALOG[i].name, arg) == 0) {
-                return i;
-            }
-        }
-    } else if (strcmp(type, "biome") == 0) {
-        for (int i = 0; i < BIOME_COUNT; i++) {
-            if (strcmp(BIOME_CATALOG[i].name, arg) == 0) {
-                return i;
-            }
-        }
-    } else if (strcmp(type, "catch") == 0) {
-        for (int i = 0; i < CATCH_COUNT; i++) {
-            if (strcmp(CATCH_CATALOG[i].name, arg) == 0) {
-                return i;
-            }
-        }
+        return rod_find_by_name(arg);
+    }
+    if (strcmp(type, "bait") == 0) {
+        return bait_find_by_name(arg);
+    }
+    if (strcmp(type, "biome") == 0) {
+        return biome_find_by_name(arg);
+    }
+    if (strcmp(type, "catch") == 0) {
+        return catch_find_by_name(arg);
     }
     return -1;
 }

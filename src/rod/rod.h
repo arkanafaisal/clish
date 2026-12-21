@@ -24,5 +24,6 @@ typedef struct {
 extern const RodDef ROD_CATALOG[ROD_COUNT];
 
 const RodDef *rod_get(RodId id);
+int rod_find_by_name(const char *name);
 
 #endif

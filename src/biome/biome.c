@@ -1,4 +1,5 @@
 #include "biome.h"
+#include <string.h>
 
 const BiomeDef BIOME_CATALOG[BIOME_COUNT] = {
     { BIOME_RIVER,      "River",      0    },
@@ -17,6 +18,15 @@ const BiomeDef *biome_get(BiomeId biome_id) {
         return &BIOME_CATALOG[BIOME_RIVER];
     }
     return &BIOME_CATALOG[biome_id];
+}
+
+int biome_find_by_name(const char *name) {
+    for (int i = 0; i < BIOME_COUNT; i++) {
+        if (strcmp(BIOME_CATALOG[i].name, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 int is_biome_unlocked(BiomeId biome_id, int total_catches) {

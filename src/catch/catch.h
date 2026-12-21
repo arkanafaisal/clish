@@ -32,5 +32,6 @@ extern const int RARITY_BASE_WEIGHT[RARITY_COUNT];
 void compute_rarity_weights(int luck_mult, int out_weights[RARITY_COUNT]);
 Rarity roll_rarity(int luck_mult);
 const CatchDef *catch_get_by_biome_rarity(BiomeId biome_id, Rarity rarity);
+int catch_find_by_name(const char *name);
 
 #endif

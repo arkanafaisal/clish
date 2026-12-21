@@ -1,4 +1,5 @@
 #include "rod.h"
+#include <string.h>
 
 const RodDef ROD_CATALOG[ROD_COUNT] = {
     { ROD_BAMBOO,     "Bamboo Rod",     0,      1,  8000 },
@@ -15,4 +16,13 @@ const RodDef *rod_get(RodId id) {
         return &ROD_CATALOG[ROD_BAMBOO];
     }
     return &ROD_CATALOG[id];
+}
+
+int rod_find_by_name(const char *name) {
+    for (int i = 0; i < ROD_COUNT; i++) {
+        if (strcmp(ROD_CATALOG[i].name, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
 }

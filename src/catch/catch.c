@@ -1,5 +1,6 @@
 #include "catch.h"
 #include <stdlib.h>
+#include <string.h>
 
 const CatchDef CATCH_CATALOG[CATCH_COUNT] = {
     /* 0: River */
@@ -135,4 +136,13 @@ const CatchDef *catch_get_by_biome_rarity(BiomeId biome_id, Rarity rarity) {
         }
     }
     return &CATCH_CATALOG[start];
+}
+
+int catch_find_by_name(const char *name) {
+    for (int i = 0; i < CATCH_COUNT; i++) {
+        if (strcmp(CATCH_CATALOG[i].name, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
 }

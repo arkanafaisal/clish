@@ -37,6 +37,7 @@ extern const float SIZE_PRICE_MULT[SIZE_COUNT];
 extern const char *SIZE_NAME[SIZE_COUNT];
 
 const BaitDef *bait_get(BaitId id);
+int bait_find_by_name(const char *name);
 void compute_size_weights(int size_luck_mult, int out_weights[SIZE_COUNT]);
 FishSize roll_size(int size_luck_mult);
 
