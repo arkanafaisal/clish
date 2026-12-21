@@ -127,17 +127,12 @@ void catch_log_insert(CatchLog *log, int catch_id, Rarity rarity, FishSize size)
     }
 }
 
-void draw_base_layout(const UserState *user, const CatchLog *log, const char *status_msg) {
-    char line[96];
+void draw_panel_equipment(const UserState *user) {
+    char line[64];
     const RodDef *rod = rod_get(user->equipped_rod);
     const BaitDef *bait = bait_get(user->equipped_bait);
-    const BiomeDef *biome = biome_get(user->current_biome);
 
     buf_draw_box(0, 0, 27, 15);
-    buf_draw_box(26, 0, 62, 15);
-    buf_put_char(26, 0, '+');
-    buf_put_char(26, 14, '+');
-
     buf_put_text(2, 1, "EQUIPMENT", 23);
     buf_draw_hline(1, 2, 25, '-');
 
@@ -158,8 +153,15 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     buf_put_text(10, 12, line, 15);
     snprintf(line, sizeof(line), "Size : x%d", bait->size_luck_mult);
     buf_put_text(10, 13, line, 15);
+}
 
+void draw_panel_inventory(const UserState *user) {
+    char line[64];
     int inv_total = inv_total_fish(user);
+
+    buf_draw_box(26, 0, 62, 15);
+    buf_put_char(26, 0, '+');
+    buf_put_char(26, 14, '+');
 
     buf_put_text(28, 1, "INVENTORY", 20);
     snprintf(line, sizeof(line), "Coins: %u | Fish: %d", user->coins, inv_total);
@@ -191,13 +193,15 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     if (inv_shown == 0) {
         buf_put_text(28, 3, "(empty)", 28);
     }
+}
+
+void draw_panel_biome(const UserState *user) {
+    char line[64];
+    const BiomeDef *biome = biome_get(user->current_biome);
 
     buf_draw_box(0, 14, 60, 14);
-    buf_draw_box(59, 14, 29, 14);
     buf_put_char(0, 14, '+');
     buf_put_char(26, 14, '+');
-    buf_put_char(59, 14, '+');
-    buf_put_char(87, 14, '+');
 
     snprintf(line, sizeof(line), "BIOME: %s", biome->name);
     buf_put_text(2, 15, line, 30);
@@ -223,6 +227,14 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
         snprintf(line, sizeof(line), "%-9s : %s", rarity_names[fish->rarity], fish->name);
         buf_put_text(2, 17 + i, line, 23);
     }
+}
+
+void draw_panel_logs(const CatchLog *log) {
+    char line[64];
+
+    buf_draw_box(59, 14, 29, 14);
+    buf_put_char(59, 14, '+');
+    buf_put_char(87, 14, '+');
 
     snprintf(line, sizeof(line), "LOGS - %ds (+%d)", log->elapsed_sec, log->last_count);
     buf_put_text(61, 15, line, 25);
@@ -235,13 +247,22 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
         node = node->next;
         log_row++;
     }
+}
 
+void draw_panel_command(void) {
     buf_draw_box(0, 27, 88, 3);
     buf_put_char(0, 27, '+');
     buf_put_char(59, 27, '+');
     buf_put_char(87, 27, '+');
-
     buf_put_text(2, 28, "Commands: help | fish | sell | use/equip | buy | store | close | save | quit/exit", 84);
+}
+
+void draw_base_layout(const UserState *user, const CatchLog *log) {
+    draw_panel_equipment(user);
+    draw_panel_inventory(user);
+    draw_panel_biome(user);
+    draw_panel_logs(log);
+    draw_panel_command();
 }
 
 void draw_modal_store_rod(const UserState *user) {
@@ -479,7 +500,7 @@ void draw_modal_help(void) {
 
 void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, int inv_page, const char *status_msg) {
     buf_clear();
-    draw_base_layout(user, log, status_msg);
+    draw_base_layout(user, log);
 
     switch (modal) {
         case MODAL_STORE_ROD:
