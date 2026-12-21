@@ -207,63 +207,106 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
 }
 
 void draw_modal_store_rod(const UserState *user) {
-    int w = 64;
-    int h = 13;
+    int w = 85;
+    int h = 18;
     int x = (SCREEN_COLS - w) / 2;
-    int y = (SCREEN_ROWS - h) / 2;
-    char line[80];
+    int y = (27 - h) / 2;
+    char line[32];
+    const char *short_names[ROD_COUNT] = {
+        "bamboo", "fiberglass", "carbon", "steel", "ice", "lava", "abyssal"
+    };
 
     buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
     buf_draw_box(x, y, w, h);
-    buf_put_text(x + 24, y, " STORE: RODS ", w - 26);
+    buf_put_text(x + 35, y, " STORE: RODS ", w - 37);
     snprintf(line, sizeof(line), "Coins: %u", user->coins);
     buf_put_text(x + 2, y + 1, line, w - 4);
     buf_draw_hline(x + 1, y + 2, w - 2, '-');
-    buf_put_text(x + 2, y + 3, "Rod Name          Price     Luck    Delay   Status", w - 4);
+    buf_draw_hline(x + 1, y + 15, w - 2, '-');
 
     for (int i = 0; i < ROD_COUNT; i++) {
         const RodDef *rod = &ROD_CATALOG[i];
-        const char *status = "";
-        if (user->equipped_rod == rod->id) {
-            status = "[EQUIPPED]";
-        } else if (user->owned_rods[i]) {
-            status = "[OWNED]";
+        int cx = x + 1 + i * 12;
+        if (i > 0) {
+            buf_put_char(cx - 1, y + 2, '+');
+            buf_put_char(cx - 1, y + 15, '+');
+            for (int r = 3; r <= 14; r++) {
+                buf_put_char(cx - 1, y + r, '|');
+            }
         }
-        snprintf(line, sizeof(line), "%-17s %-9d x%-6d %.1fs    %s",
-                 rod->name, rod->price, rod->luck_mult, rod->delay_ms / 1000.0f, status);
-        buf_put_text(x + 2, y + 4 + i, line, w - 4);
+
+        int nlen = (int)strlen(short_names[i]);
+        buf_put_text(cx + (11 - nlen) / 2, y + 3, short_names[i], 11);
+
+        for (int r = 0; r < ROD_SPRITE_ROWS; r++) {
+            buf_put_text(cx + 3, y + 4 + r, ROD_SPRITE[i][r], 5);
+        }
+
+        snprintf(line, sizeof(line), "%d", rod->price);
+        int plen = (int)strlen(line);
+        buf_put_text(cx + (11 - plen) / 2, y + 11, line, 11);
+
+        snprintf(line, sizeof(line), "Luck: x%d", rod->luck_mult);
+        buf_put_text(cx + 1, y + 12, line, 10);
+
+        snprintf(line, sizeof(line), "CD: %.1fs", rod->delay_ms / 1000.0f);
+        buf_put_text(cx + 1, y + 13, line, 10);
+
+        if (user->equipped_rod == rod->id) {
+            buf_put_text(cx + 1, y + 14, "[EQUIPPED]", 10);
+        } else if (user->owned_rods[i]) {
+            buf_put_text(cx + 2, y + 14, "[OWNED]", 9);
+        }
     }
 
-    buf_draw_hline(x + 1, y + 11, w - 2, '-');
-    buf_put_text(x + 2, y + 11, " buy rod \"<name>\" | store bait | close ", w - 4);
+    buf_put_text(x + 2, y + 16, "buy rod <name>  |  equip rod <name>  |  store bait  |  close", w - 4);
 }
 
 void draw_modal_store_bait(const UserState *user) {
-    int w = 64;
-    int h = 12;
+    int w = 76;
+    int h = 13;
     int x = (SCREEN_COLS - w) / 2;
-    int y = (SCREEN_ROWS - h) / 2;
-    char line[80];
+    int y = (27 - h) / 2;
+    char line[32];
 
     buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
     buf_draw_box(x, y, w, h);
-    buf_put_text(x + 23, y, " STORE: BAITS ", w - 25);
+    buf_put_text(x + 30, y, " STORE: BAITS ", w - 32);
     snprintf(line, sizeof(line), "Coins: %u", user->coins);
     buf_put_text(x + 2, y + 1, line, w - 4);
     buf_draw_hline(x + 1, y + 2, w - 2, '-');
-    buf_put_text(x + 2, y + 3, "Bait Name         Price     Size Luck     Stock", w - 4);
+    buf_draw_hline(x + 1, y + 10, w - 2, '-');
 
-    int row = 0;
-    for (int i = 1; i < BAIT_COUNT; i++) {
+    for (int idx = 0; idx < BAIT_COUNT - 1; idx++) {
+        int i = idx + 1;
         const BaitDef *bait = &BAIT_CATALOG[i];
-        snprintf(line, sizeof(line), "%-17s %-9d x%-12d %d",
-                 bait->name, bait->price, bait->size_luck_mult, user->bait_stock[i]);
-        buf_put_text(x + 2, y + 4 + row, line, w - 4);
-        row++;
+        int cx = x + 1 + idx * 15;
+        if (idx > 0) {
+            buf_put_char(cx - 1, y + 2, '+');
+            buf_put_char(cx - 1, y + 10, '+');
+            for (int r = 3; r <= 9; r++) {
+                buf_put_char(cx - 1, y + r, '|');
+            }
+        }
+
+        int nlen = (int)strlen(bait->name);
+        buf_put_text(cx + (14 - nlen) / 2, y + 3, bait->name, 14);
+
+        for (int r = 0; r < BAIT_SPRITE_ROWS; r++) {
+            buf_put_text(cx + 5, y + 4 + r, BAIT_SPRITE[i][r], 3);
+        }
+
+        snprintf(line, sizeof(line), "Price: %d", bait->price);
+        buf_put_text(cx + 2, y + 7, line, 12);
+
+        snprintf(line, sizeof(line), "Size: x%d", bait->size_luck_mult);
+        buf_put_text(cx + 2, y + 8, line, 12);
+
+        snprintf(line, sizeof(line), "Stock: %d", user->bait_stock[i]);
+        buf_put_text(cx + 2, y + 9, line, 12);
     }
 
-    buf_draw_hline(x + 1, y + 10, w - 2, '-');
-    buf_put_text(x + 2, y + 10, " buy bait <name> <qty> | store rod | close ", w - 4);
+    buf_put_text(x + 2, y + 11, "buy bait <name> <qty>  |  equip bait <name>  |  store rod  |  close", w - 4);
 }
 
 void draw_modal_help(void) {

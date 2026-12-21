@@ -40,40 +40,45 @@
 - **Baris atas (flex row):** `ROD` (bingkai sprite `5×7`) flex col dengan `BAIT` (bingkai sprite `3×3`, teks sejajar di `x = 10`) di kiri (`27` kolom) + `INVENTORY` (`Coins` & `Total Catch`) di kanan (`62` kolom)
 - **Baris bawah (flex row):** `BIOME` (daftar 6 ikan + rarity di kiri, area kosong siap sprite di kanan) (`60` kolom) + `LOGS` (garis pemisah + 10 tangkapan terakhir) di kanan (`29` kolom)
 
-## 2. Modal Store — Rod (`64 × 13`)
+## 2. Modal Store — Rod (`85 × 18`, dengan sprite `5×7`)
 
 ```text
-            +--------------------- STORE: RODS ---------------------+
-            |  Coins: 1,250                                         |
-            |-------------------------------------------------------|
-            |  Rod Name          Price     Luck    Delay   Status   |
-            |  Bamboo Rod        0         x1      8.0s    [OWNED]  |
-            |  Fiberglass Rod    12,500    x2      6.8s             |
-            |  Carbon Rod        23,000    x4      5.6s             |
-            |  Steel Rod         50,000    x6      4.4s             |
-            |  Ice Rod           100,000   x10     3.2s             |
-            |  Lava Rod          240,000   x14     2.2s             |
-            |  Abyssal Rod       510,000   x24     1.3s             |
-            |-------------------------------------------------------|
-            |  buy rod "<name>" | store bait | close                |
-            +-------------------------------------------------------+
+ +----------------------------------- STORE: RODS -----------------------------------+
+ | Coins: 1,250                                                                      |
+ |-----------+-----------+-----------+-----------+-----------+-----------+-----------|
+ |  bamboo   |fiberglass |  carbon   |   steel   |    ice    |   lava    |  abyssal  |
+ |    __     |     _     |     />    |    .-o    |   *--.    |   ^~-.    |   \v/-.   |
+ |   /  |    |    / |    |    />|    |   || |    |  /|\ |    |   }  |    |    |~ |   |
+ |   |  |    |   /o |    |   /X |    |   || |    |   |  |    |   {~ |    |   <@> |   |
+ |   |  |    |   |o |    |   |X |    |   || |    |  <|> |    |   }* |    |    |  |   |
+ |   |  |    |   |  |    |  [O] |    |  [@@]|    |  <*> |    |  (0) |    |   (@) |   |
+ |  o|       |  (o)      |   :       |   ||      |   |  *    |   }       |   )|(     |
+ |   |       |   #       |  [|]      |  [==]     |   V       |  /#\      |   \V/     |
+ |     0     |  12500    |  23000    |  50000    |  100000   |  240000   |  510000   |
+ | Luck: x1  | Luck: x2  | Luck: x4  | Luck: x6  | Luck: x10 | Luck: x14 | Luck: x24 |
+ | CD: 8.0s  | CD: 6.8s  | CD: 5.6s  | CD: 4.4s  | CD: 3.2s  | CD: 2.2s  | CD: 1.3s  |
+ | [EQUIPPED]|  [OWNED]  |           |           |           |           |           |
+ |-----------+-----------+-----------+-----------+-----------+-----------+-----------|
+ | buy rod <name>  |  equip rod <name>  |  store bait  |  close                      |
+ +-----------------------------------------------------------------------------------+
 ```
 
-## 3. Modal Store — Bait (`64 × 12`)
+## 3. Modal Store — Bait (`76 × 12`, dengan sprite `3×3`)
 
 ```text
-            +-------------------- STORE: BAITS ---------------------+
-            |  Coins: 1,250                                         |
-            |-------------------------------------------------------|
-            |  Bait Name         Price     Size Luck     Stock      |
-            |  Worm              15        x2            12         |
-            |  Shrimp            45        x4            0          |
-            |  Squid             130       x8            0          |
-            |  Octopus           360       x15           0          |
-            |  Leviathan         950       x30           0          |
-            |-------------------------------------------------------|
-            |  buy bait <name> <qty> | store rod | close            |
-            +-------------------------------------------------------+
+      +------------------------------ STORE: BAITS ------------------------------+
+      | Coins: 1,250                                                             |
+      |--------------+--------------+--------------+--------------+--------------|
+      |     worm     |    shrimp    |    squid     |   octopus    |  leviathan   |
+      |     o-.      |     ~o.      |     /^\      |     .-.      |     W^W      |
+      |     .-'      |      ))      |     |o|      |     o_o      |     <@>      |
+      |     `-~      |     >-'      |     /|\      |     ~v~      |     \v/      |
+      |  Price: 15   |  Price: 45   |  Price: 130  |  Price: 360  |  Price: 950  |
+      |  Size: x2    |  Size: x4    |  Size: x8    |  Size: x15   |  Size: x30   |
+      |  Stock: 12   |  Stock: 0    |  Stock: 0    |  Stock: 0    |  Stock: 0    |
+      |--------------+--------------+--------------+--------------+--------------|
+      | buy bait <name> <qty>  |  equip bait <name>  |  store rod  |  close      |
+      +--------------------------------------------------------------------------+
 ```
 
 ## 4. Modal Help / Command (`60 × 13`)
