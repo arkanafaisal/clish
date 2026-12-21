@@ -29,28 +29,60 @@ int find_id(const char *type, const char *arg) {
                 return i;
             }
         }
+    } else if (strcmp(type, "catch") == 0) {
+        for (int i = 0; i < CATCH_COUNT; i++) {
+            if (strcmp(CATCH_CATALOG[i].name, arg) == 0) {
+                return i;
+            }
+        }
     }
     return -1;
 }
 
-int command_sell_all(UserState *user) {
+int command_sell(UserState *user, const char *target) {
     unsigned int total_earned = 0;
     int total_sold = 0;
 
-    for (int c = 0; c < CATCH_COUNT; c++) {
-        for (int s = 0; s < SIZE_COUNT; s++) {
-            int qty = user->inventory[c][s];
-            if (qty > 0) {
-                int each = (int)(CATCH_CATALOG[c].base_value * SIZE_PRICE_MULT[s]);
-                total_earned += (unsigned int)(qty * each);
-                total_sold += qty;
-                user->inventory[c][s] = 0;
+    if (strcmp(target, "all") == 0) {
+        for (int c = 0; c < CATCH_COUNT; c++) {
+            for (int s = 0; s < SIZE_COUNT; s++) {
+                int qty = user->inventory[c][s];
+                if (qty > 0) {
+                    int each = (int)(CATCH_CATALOG[c].base_value * SIZE_PRICE_MULT[s]);
+                    total_earned += (unsigned int)(qty * each);
+                    total_sold += qty;
+                    user->inventory[c][s] = 0;
+                }
             }
+        }
+        user->coins += total_earned;
+        printf("Sold %d fish for %u coins.\n", total_sold, total_earned);
+        return 1;
+    }
+
+    int catch_id = find_id("catch", target);
+    if (catch_id < 0) {
+        printf("Fish not found: %s\n", target);
+        return 1;
+    }
+
+    for (int s = 0; s < SIZE_COUNT; s++) {
+        int qty = user->inventory[catch_id][s];
+        if (qty > 0) {
+            int each = (int)(CATCH_CATALOG[catch_id].base_value * SIZE_PRICE_MULT[s]);
+            total_earned += (unsigned int)(qty * each);
+            total_sold += qty;
+            user->inventory[catch_id][s] = 0;
         }
     }
 
+    if (total_sold == 0) {
+        printf("You don't have any %s.\n", CATCH_CATALOG[catch_id].name);
+        return 1;
+    }
+
     user->coins += total_earned;
-    printf("Sold %d fish for %u coins.\n", total_sold, total_earned);
+    printf("Sold %dx %s for %u coins.\n", total_sold, CATCH_CATALOG[catch_id].name, total_earned);
     return 1;
 }
 
@@ -167,8 +199,9 @@ int command_handle(UserState *user, const char *input) {
         return 0;
     }
 
-    if (strcmp(cmd, "sell") == 0) {
-        return command_sell_all(user);
+    if (strcmp(cmd, "sell") == 0 && parsed >= 2) {
+        trim_quotes(type);
+        return command_sell(user, type);
     }
 
     if (strcmp(cmd, "buy") == 0 && parsed >= 3) {
