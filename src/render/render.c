@@ -68,7 +68,7 @@ void catch_log_push(CatchLog *log, const char *entry) {
     }
 
     for (int i = 1; i < MAX_CATCH_LOGS; i++) {
-        snprintf(log->entries[i - 1], sizeof(log->entries[i - 1]), "%s", log->entries[i]);
+        strcpy(log->entries[i - 1], log->entries[i]);
     }
     snprintf(log->entries[MAX_CATCH_LOGS - 1], sizeof(log->entries[MAX_CATCH_LOGS - 1]), "%s", entry);
 }
