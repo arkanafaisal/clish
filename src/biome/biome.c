@@ -12,25 +12,25 @@ const BiomeDef BIOME_CATALOG[BIOME_COUNT] = {
     { BIOME_ABYSS_SEA,  "Abyss Sea",  7000 }
 };
 
-const BiomeDef *biome_get(int biome_id) {
+const BiomeDef *biome_get(BiomeId biome_id) {
     if (biome_id < 0 || biome_id >= BIOME_COUNT) {
         return &BIOME_CATALOG[BIOME_RIVER];
     }
     return &BIOME_CATALOG[biome_id];
 }
 
-int is_biome_unlocked(int biome_id, int total_catches) {
+int is_biome_unlocked(BiomeId biome_id, int total_catches) {
     if (biome_id < 0 || biome_id >= BIOME_COUNT) {
         return 0;
     }
     return total_catches >= BIOME_CATALOG[biome_id].unlock_catches;
 }
 
-int get_highest_unlocked_biome(int total_catches) {
-    int highest = BIOME_RIVER;
+BiomeId get_highest_unlocked_biome(int total_catches) {
+    BiomeId highest = BIOME_RIVER;
     for (int b = 0; b < BIOME_COUNT; b++) {
         if (total_catches >= BIOME_CATALOG[b].unlock_catches) {
-            highest = b;
+            highest = (BiomeId)b;
         } else {
             break;
         }

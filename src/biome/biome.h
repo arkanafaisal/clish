@@ -24,8 +24,8 @@ typedef struct {
 
 extern const BiomeDef BIOME_CATALOG[BIOME_COUNT];
 
-const BiomeDef *biome_get(int biome_id);
-int is_biome_unlocked(int biome_id, int total_catches);
-int get_highest_unlocked_biome(int total_catches);
+const BiomeDef *biome_get(BiomeId biome_id);
+int is_biome_unlocked(BiomeId biome_id, int total_catches);
+BiomeId get_highest_unlocked_biome(int total_catches);
 
 #endif

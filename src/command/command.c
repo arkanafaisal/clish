@@ -132,8 +132,8 @@ int command_equip(UserState *user, const char *type, const char *name) {
     }
 
     if (strcmp(type, "biome") == 0) {
-        const BiomeDef *biome = biome_get(id);
-        if (!is_biome_unlocked(id, user->total_catches)) {
+        const BiomeDef *biome = biome_get((BiomeId)id);
+        if (!is_biome_unlocked((BiomeId)id, user->total_catches)) {
             printf("%s is locked (need %d catches).\n", biome->name, biome->unlock_catches);
             return 1;
         }
