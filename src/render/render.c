@@ -1,4 +1,5 @@
 #include "render.h"
+#include "sprite.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -95,14 +96,18 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     buf_put_text(2, 1, "EQUIPMENT", 23);
     buf_draw_hline(1, 2, 25, '-');
 
-    buf_draw_box(2, 3, 7, 7);
+    for (int r = 0; r < ROD_SPRITE_ROWS; r++) {
+        buf_put_text(3, 3 + r, ROD_SPRITE[user->equipped_rod][r], 5);
+    }
     buf_put_text(10, 3, rod->name, 15);
     snprintf(line, sizeof(line), "Luck : x%d", rod->luck_mult);
     buf_put_text(10, 4, line, 15);
     snprintf(line, sizeof(line), "Delay: %.1fs", rod->delay_ms / 1000.0f);
     buf_put_text(10, 5, line, 15);
 
-    buf_draw_box(2, 11, 5, 3);
+    for (int r = 0; r < BAIT_SPRITE_ROWS; r++) {
+        buf_put_text(4, 11 + r, BAIT_SPRITE[user->equipped_bait][r], 3);
+    }
     buf_put_text(10, 11, bait->name, 15);
     snprintf(line, sizeof(line), "Stock: %d", user->bait_stock[user->equipped_bait]);
     buf_put_text(10, 12, line, 15);
@@ -148,14 +153,19 @@ void draw_base_layout(const UserState *user, const CatchLog *log, const char *st
     buf_put_text(2, 15, line, 56);
     buf_draw_hline(1, 16, 58, '-');
 
+    for (int r = 0; r < BIOME_SPRITE_ROWS; r++) {
+        buf_put_text(1, 17 + r, BIOME_SPRITE[user->current_biome][r], 58);
+    }
+
     const char *rarity_names[RARITY_COUNT] = {
         "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
     };
+    buf_clear_rect(1, 17, 25, 7);
     int start_idx = (int)user->current_biome * CATCH_PER_BIOME;
     for (int i = 0; i < CATCH_PER_BIOME; i++) {
         const CatchDef *fish = &CATCH_CATALOG[start_idx + i];
         snprintf(line, sizeof(line), "%-9s : %s", rarity_names[fish->rarity], fish->name);
-        buf_put_text(2, 17 + i, line, 26);
+        buf_put_text(2, 17 + i, line, 23);
     }
 
     buf_put_text(61, 15, "LOGS (last 10)", 25);
