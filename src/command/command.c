@@ -299,7 +299,7 @@ int command_handle(UserState *user, ModalType *modal, int *biome_page, unsigned 
         if (parsed == 4 && strcmp(type, "bait") == 0 && qty > 0) {
             return command_buy_bait(user, name, qty, status_msg, status_size);
         }
-        snprintf(status_msg, (size_t)status_size, "Usage: buy rod \"<name>\" | buy bait <name> <qty>");
+        snprintf(status_msg, (size_t)status_size, "Usage: buy rod <name> | buy bait <name> <qty>");
         return 1;
     }
 
@@ -307,7 +307,7 @@ int command_handle(UserState *user, ModalType *modal, int *biome_page, unsigned 
         if (parsed == 3) {
             return command_equip(user, type, name, status_msg, status_size);
         }
-        snprintf(status_msg, (size_t)status_size, "Usage: equip rod \"<name>\" | equip bait <name> | equip biome \"<name>\"");
+        snprintf(status_msg, (size_t)status_size, "Usage: equip rod <name> | equip bait <name> | equip biome <name>");
         return 1;
     }
 
