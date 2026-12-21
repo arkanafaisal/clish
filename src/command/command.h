@@ -4,6 +4,6 @@
 #include "user.h"
 #include "render.h"
 
-int command_handle(UserState *user, ModalType *modal, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size);
+int command_handle(UserState *user, ModalType *modal, int *biome_page, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size);
 
 #endif

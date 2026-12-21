@@ -309,6 +309,56 @@ void draw_modal_store_bait(const UserState *user) {
     buf_put_text(x + 2, y + 11, "buy bait <name> <qty>  |  equip bait <name>  |  store rod  |  close", w - 4);
 }
 
+void draw_modal_store_biome(const UserState *user, int biome_page) {
+    if (biome_page < 0 || biome_page >= BIOME_COUNT) {
+        biome_page = 0;
+    }
+
+    int w = 62;
+    int h = 16;
+    int x = (SCREEN_COLS - w) / 2;
+    int y = (27 - h) / 2;
+    char line[64];
+    const BiomeDef *biome = biome_get((BiomeId)biome_page);
+
+    buf_clear_rect(x - 1, y - 1, w + 2, h + 2);
+    buf_draw_box(x, y, w, h);
+
+    snprintf(line, sizeof(line), " STORE: BIOMES (%d/%d) ", biome_page + 1, BIOME_COUNT);
+    buf_put_text(x + (w - (int)strlen(line)) / 2, y, line, w - 2);
+
+    buf_put_text(x + 2, y + 1, biome->name, 20);
+    if ((int)user->current_biome == biome_page) {
+        snprintf(line, sizeof(line), "[ACTIVE]");
+    } else if (is_biome_unlocked((BiomeId)biome_page, user->total_catches)) {
+        snprintf(line, sizeof(line), "[UNLOCKED]");
+    } else {
+        snprintf(line, sizeof(line), "[LOCKED %d/%d]", user->total_catches, biome->unlock_catches);
+    }
+    int slen = (int)strlen(line);
+    buf_put_text(x + w - 2 - slen, y + 1, line, 24);
+
+    buf_draw_hline(x + 1, y + 2, w - 2, '-');
+
+    for (int r = 0; r < BIOME_SPRITE_ROWS; r++) {
+        buf_put_text(x + 2, y + 3 + r, BIOME_SPRITE[biome_page][r], 58);
+    }
+
+    const char *rarity_names[RARITY_COUNT] = {
+        "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
+    };
+    buf_clear_rect(x + 1, y + 3, 25, 7);
+    int start_idx = biome_page * CATCH_PER_BIOME;
+    for (int i = 0; i < CATCH_PER_BIOME; i++) {
+        const CatchDef *fish = &CATCH_CATALOG[start_idx + i];
+        snprintf(line, sizeof(line), "%-9s : %s", rarity_names[fish->rarity], fish->name);
+        buf_put_text(x + 2, y + 3 + i, line, 23);
+    }
+
+    buf_draw_hline(x + 1, y + 13, w - 2, '-');
+    buf_put_text(x + 2, y + 14, "prev | next | use biome <name> | close", w - 4);
+}
+
 void draw_modal_help(void) {
     int w = 60;
     int h = 13;
@@ -331,7 +381,7 @@ void draw_modal_help(void) {
     buf_put_text(x + 2, y + 11, "close / q           Tutup modal / keluar", w - 4);
 }
 
-void render_frame(const UserState *user, const CatchLog *log, ModalType modal, const char *status_msg) {
+void render_frame(const UserState *user, const CatchLog *log, ModalType modal, int biome_page, const char *status_msg) {
     buf_clear();
     draw_base_layout(user, log, status_msg);
 
@@ -339,6 +389,8 @@ void render_frame(const UserState *user, const CatchLog *log, ModalType modal, c
         draw_modal_store_rod(user);
     } else if (modal == MODAL_STORE_BAIT) {
         draw_modal_store_bait(user);
+    } else if (modal == MODAL_STORE_BIOME) {
+        draw_modal_store_biome(user, biome_page);
     } else if (modal == MODAL_HELP) {
         draw_modal_help();
     }

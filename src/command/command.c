@@ -193,7 +193,7 @@ int command_equip(UserState *user, const char *type, const char *name, char *sta
     return 1;
 }
 
-int command_handle(UserState *user, ModalType *modal, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size) {
+int command_handle(UserState *user, ModalType *modal, int *biome_page, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size) {
     status_msg[0] = '\0';
 
     char cmd[32] = {0};
@@ -240,7 +240,30 @@ int command_handle(UserState *user, ModalType *modal, unsigned int *last_time_ms
             *modal = MODAL_STORE_BAIT;
             return 1;
         }
-        snprintf(status_msg, (size_t)status_size, "Usage: store rod | store bait");
+        if (parsed == 2 && strcmp(type, "biome") == 0) {
+            *modal = MODAL_STORE_BIOME;
+            *biome_page = (int)user->current_biome;
+            return 1;
+        }
+        snprintf(status_msg, (size_t)status_size, "Usage: store rod | store bait | store biome");
+        return 1;
+    }
+
+    if (strcmp(cmd, "next") == 0 && parsed == 1) {
+        if (*modal == MODAL_STORE_BIOME) {
+            *biome_page = (*biome_page + 1) % BIOME_COUNT;
+            return 1;
+        }
+        snprintf(status_msg, (size_t)status_size, "Open a store first (e.g. store biome).");
+        return 1;
+    }
+
+    if (strcmp(cmd, "prev") == 0 && parsed == 1) {
+        if (*modal == MODAL_STORE_BIOME) {
+            *biome_page = (*biome_page + BIOME_COUNT - 1) % BIOME_COUNT;
+            return 1;
+        }
+        snprintf(status_msg, (size_t)status_size, "Open a store first (e.g. store biome).");
         return 1;
     }
 
