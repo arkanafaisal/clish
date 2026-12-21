@@ -401,14 +401,21 @@ void render_frame(const UserState *user, const CatchLog *log, ModalType modal, i
     buf_clear();
     draw_base_layout(user, log, status_msg);
 
-    if (modal == MODAL_STORE_ROD) {
-        draw_modal_store_rod(user);
-    } else if (modal == MODAL_STORE_BAIT) {
-        draw_modal_store_bait(user);
-    } else if (modal == MODAL_STORE_BIOME) {
-        draw_modal_store_biome(user, biome_page);
-    } else if (modal == MODAL_HELP) {
-        draw_modal_help();
+    switch (modal) {
+        case MODAL_STORE_ROD:
+            draw_modal_store_rod(user);
+            break;
+        case MODAL_STORE_BAIT:
+            draw_modal_store_bait(user);
+            break;
+        case MODAL_STORE_BIOME:
+            draw_modal_store_biome(user, biome_page);
+            break;
+        case MODAL_HELP:
+            draw_modal_help();
+            break;
+        default:
+            break;
     }
 
     for (int r = 0; r < SCREEN_ROWS - 1; r++) {
