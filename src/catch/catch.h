@@ -28,6 +28,7 @@ typedef struct {
 
 extern const CatchDef CATCH_CATALOG[CATCH_COUNT];
 extern const int RARITY_BASE_WEIGHT[RARITY_COUNT];
+extern const char *RARITY_NAME[RARITY_COUNT];
 
 void compute_rarity_weights(int luck_mult, int out_weights[RARITY_COUNT]);
 Rarity roll_rarity(int luck_mult);

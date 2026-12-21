@@ -153,14 +153,11 @@ void draw_panel_biome(const UserState *user) {
         buf_put_text(1, 17 + r, BIOME_SPRITE[user->current_biome][r], 58);
     }
 
-    const char *rarity_names[RARITY_COUNT] = {
-        "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
-    };
     buf_clear_rect(1, 17, 25, 7);
     int start_idx = (int)user->current_biome * CATCH_PER_BIOME;
     for (int i = 0; i < CATCH_PER_BIOME; i++) {
         const CatchDef *fish = &CATCH_CATALOG[start_idx + i];
-        snprintf(line, sizeof(line), "%-9s : %s", rarity_names[fish->rarity], fish->name);
+        snprintf(line, sizeof(line), "%-9s : %s", RARITY_NAME[fish->rarity], fish->name);
         buf_put_text(2, 17 + i, line, 23);
     }
 }
@@ -339,14 +336,11 @@ void draw_modal_store_biome(const UserState *user, int biome_page) {
         buf_put_text(x + 2, y + 3 + r, BIOME_SPRITE[biome_page][r], 58);
     }
 
-    const char *rarity_names[RARITY_COUNT] = {
-        "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
-    };
     buf_clear_rect(x + 1, y + 3, 25, 7);
     int start_idx = biome_page * CATCH_PER_BIOME;
     for (int i = 0; i < CATCH_PER_BIOME; i++) {
         const CatchDef *fish = &CATCH_CATALOG[start_idx + i];
-        snprintf(line, sizeof(line), "%-9s : %s", rarity_names[fish->rarity], fish->name);
+        snprintf(line, sizeof(line), "%-9s : %s", RARITY_NAME[fish->rarity], fish->name);
         buf_put_text(x + 2, y + 3 + i, line, 23);
     }
 

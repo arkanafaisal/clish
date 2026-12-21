@@ -85,6 +85,10 @@ const int RARITY_BASE_WEIGHT[RARITY_COUNT] = {
        5  // mythic
 };
 
+const char *RARITY_NAME[RARITY_COUNT] = {
+    "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"
+};
+
 void compute_rarity_weights(int luck_mult, int out_weights[RARITY_COUNT]) {
     if (luck_mult < 1) {
         luck_mult = 1;
