@@ -35,7 +35,7 @@ const char *SIZE_NAME[SIZE_COUNT] = {
     "tiny", "small", "normal", "large", "huge", "giant", "titan"
 };
 
-/* Returns the bait definition for the given ID, defaulting to none. */
+/* get bait by id, default none */
 const BaitDef *bait_get(BaitId id) {
     if (id < 0 || id >= BAIT_COUNT) {
         return &BAIT_CATALOG[BAIT_NONE];
@@ -43,7 +43,7 @@ const BaitDef *bait_get(BaitId id) {
     return &BAIT_CATALOG[id];
 }
 
-/* Finds a bait index by exact name, or -1 if not found. */
+/* find bait idx by name, -1 if none */
 int bait_find_by_name(const char *name) {
     for (int i = 0; i < BAIT_COUNT; i++) {
         if (strcmp(BAIT_CATALOG[i].name, name) == 0) {
@@ -53,7 +53,7 @@ int bait_find_by_name(const char *name) {
     return -1;
 }
 
-/* Finds a fish size index by exact name, or -1 if not found. */
+/* find size idx by name, -1 if none */
 int size_find_by_name(const char *name) {
     for (int i = 0; i < SIZE_COUNT; i++) {
         if (strcmp(SIZE_NAME[i], name) == 0) {
@@ -63,7 +63,7 @@ int size_find_by_name(const char *name) {
     return -1;
 }
 
-/* Computes scaled size roll weights from titan down to tiny. */
+/* calc size weights, titan to tiny */
 void compute_size_weights(int size_luck_mult, int out_weights[SIZE_COUNT]) {
     if (size_luck_mult < 1) {
         size_luck_mult = 1;
@@ -85,7 +85,7 @@ void compute_size_weights(int size_luck_mult, int out_weights[SIZE_COUNT]) {
     }
 }
 
-/* Rolls a random fish size using the given bait luck multiplier. */
+/* roll fish size by luck mult */
 FishSize roll_size(int size_luck_mult) {
     int weights[SIZE_COUNT];
     compute_size_weights(size_luck_mult, weights);

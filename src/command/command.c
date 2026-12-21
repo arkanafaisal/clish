@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Dispatches name lookup to the matching catalog module. */
+/* find id by type & name */
 int find_id(const char *type, const char *arg) {
     if (strcmp(type, "rod") == 0) {
         return rod_find_by_name(arg);
@@ -22,7 +22,7 @@ int find_id(const char *type, const char *arg) {
     return -1;
 }
 
-/* Handles sell all, sell <fish>, and sell <fish> <size> commands. */
+/* handle sell all/fish/size */
 int command_sell(UserState *user, const char *target, const char *size_name, char *status_msg, int status_size) {
     int total_sold = 0;
     unsigned int total_earned = 0;
@@ -64,7 +64,7 @@ int command_sell(UserState *user, const char *target, const char *size_name, cha
     return 1;
 }
 
-/* Handles buying a rod by short name (auto-appends " rod"). */
+/* handle buy rod by short name */
 int command_buy_rod(UserState *user, const char *name, char *status_msg, int status_size) {
     char full_name[64];
     snprintf(full_name, sizeof(full_name), "%s rod", name);
@@ -86,7 +86,7 @@ int command_buy_rod(UserState *user, const char *name, char *status_msg, int sta
     return 1;
 }
 
-/* Handles buying bait by name and quantity with stock cap feedback. */
+/* handle buy bait w/ qty */
 int command_buy_bait(UserState *user, const char *name, int qty, char *status_msg, int status_size) {
     int bait_id = find_id("bait", name);
     if (bait_id <= BAIT_NONE) {
@@ -111,7 +111,7 @@ int command_buy_bait(UserState *user, const char *name, int qty, char *status_ms
     return 1;
 }
 
-/* Handles equipping/using a rod, bait, or biome by name. */
+/* handle equip rod/bait/biome */
 int command_equip(UserState *user, const char *type, const char *name, char *status_msg, int status_size) {
     int id = -1;
     if (strcmp(type, "rod") == 0) {
@@ -168,7 +168,7 @@ int command_equip(UserState *user, const char *type, const char *name, char *sta
     return 1;
 }
 
-/* Parses one CLI command, updates game state/modal, and writes status feedback. */
+/* parse cmd, update state, set msg */
 int command_handle(UserState *user, ModalType *modal, int *biome_page, int *inv_page, unsigned int *last_time_ms, unsigned int now_ms, CatchLog *log, const char *input, char *status_msg, int status_size) {
     status_msg[0] = '\0';
 

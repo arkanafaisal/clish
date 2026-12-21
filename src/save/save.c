@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Writes the current user state to the save file; returns 1 on success. */
+/* write user state to file */
 int save_user(const UserState *user) {
     FILE *fp = fopen(SAVE_PATH, "w");
     if (!fp) {
@@ -40,7 +40,7 @@ int save_user(const UserState *user) {
     return 1;
 }
 
-/* Loads user state from the save file, resetting only corrupt sections to default. */
+/* load save, reset corrupt section */
 int load_user(UserState *user) {
     FILE *fp = fopen(SAVE_PATH, "r");
     if (!fp) {
